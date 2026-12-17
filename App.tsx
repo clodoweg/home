@@ -12,7 +12,7 @@ import { useAppAuth, MockAuthProvider } from './src/utils/test-auth';
 import { isTestMode, publishableKey } from './src/utils/env';
 import { setOnUnauthorized } from './src/services/api';
 import { LoginScreen } from './src/screens/LoginScreen';
-import { DashboardScreen } from './src/screens/DashboardScreen';
+import { AppShell } from './src/app/AppShell';
 import { WidgetPreferencesProvider } from './src/context/WidgetPreferencesContext';
 import { UserProvider, useUserProfile } from './src/context/UserContext';
 import { ThemeProvider } from './src/context/ThemeContext';
@@ -145,7 +145,7 @@ function AppThemedContent({
   const { user } = useUserProfile();
 
   return (
-    <div className="flex min-h-screen flex-1 flex-col bg-background">
+    <div className="flex min-h-screen flex-1 flex-col bg-canvas">
       <Toaster />
       {!isSignedIn ? (
         <LoginScreen error={loginError} />
@@ -154,7 +154,7 @@ function AppThemedContent({
           {/* Keyed by user: an account switch restores (and persists) a separate cache. */}
           <QueryProvider key={user?.id ?? 'anonymous'}>
             <WidgetPreferencesProvider>
-              <DashboardScreen />
+              <AppShell />
             </WidgetPreferencesProvider>
           </QueryProvider>
         </AuthGuard>

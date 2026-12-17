@@ -20,7 +20,22 @@ export async function expectWidgetVisible(page: Page, widgetKey: keyof typeof WI
  * never settles with the dashboard's polling and camera refreshes.
  */
 export async function waitForDashboardReady(page: Page) {
-  await expect(page.getByTestId('menu-button')).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByTestId('app-shell')).toBeVisible({ timeout: 15_000 });
+}
+
+/**
+ * Link of the navigation to a screen: the bottom bar on a phone, the side menu from 1280 px.
+ */
+export function navLink(page: Page, screen: string) {
+  return page.getByTestId(`nav-${screen}`).locator('visible=true');
+}
+
+/**
+ * Opens a screen through the navigation and waits for its title.
+ */
+export async function openScreen(page: Page, screen: string, title: string | RegExp) {
+  await navLink(page, screen).click();
+  await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible();
 }
 
 /**

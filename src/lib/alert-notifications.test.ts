@@ -4,17 +4,20 @@ import { alertHref, parseAlertPush } from './alert-notifications';
 
 describe('alertHref', () => {
   it.each([
-    ['alarm', '#securite/alarm'],
-    ['motion', '#securite/arlo'],
-    ['lights', '#maison/lights'],
-    ['humidity', '#maison/temperature'],
-    ['feeder', '#animaux/feeder'],
-  ])('opens the widget of a %s alert', (category, href) => {
+    ['alarm', '#securite'],
+    ['motion', '#securite'],
+    ['lights', '#maison'],
+    ['humidity', '#maison'],
+    ['feeder', '#chat'],
+    ['fountain', '#chat'],
+    ['spa', '#appareils'],
+    ['printer', '#appareils'],
+  ])('opens the screen of a %s alert', (category, href) => {
     expect(alertHref(category)).toBe(href);
   });
 
   it('opens the home screen for an unknown category', () => {
-    expect(alertHref('unknown')).toBe('#');
+    expect(alertHref('unknown')).toBe('#maison');
   });
 });
 
