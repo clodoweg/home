@@ -113,9 +113,17 @@ Choix : 1, décidé par Claude (Julien a laissé le « comment » ouvert).
   Le réordonnancement manuel des widgets disparaît.
 
 ### Ordinateur
-Une « salle de contrôle » sur une seule page à partir de 1280 px, mêmes composants : plan ou liste
-des pièces avec lumières et températures, énergie sur 30 jours, alarme et ration, caméras,
-appareils, journal des événements. Maquette dans le style Pièces à valider avant de la coder.
+Une « salle de contrôle » qui rassemble **toutes les informations sur une seule page** à partir de
+1280 px (demande de Julien, 17 déc.), mêmes composants que le mobile, sur trois rangées :
+- en-tête : phrase du jour, bouton de l'alarme, « Donner une ration » ;
+- Lumières (toutes les pièces, jauges) et Températures (courbe 24 h, humidité, Dehors) ;
+- Énergie (électricité, gaz, eau sur 30 jours), Caméras (vignettes et journal), Appareils (spa,
+  lave-linge, imprimante, prises) ;
+- Le chat (repas du jour, grammes sur 7 jours, fontaine), Alarme et climat (trois modes, consigne
+  de la clim du salon, prévisions 4 jours), 12 mois (comparaison N / N-1) et Alertes.
+Un bloc dont l'utilisateur n'a pas le droit ou le widget masqué disparaît, la grille se resserre.
+La barre latérale mène aux écrans détaillés (Pièce, Historique, Réglages…). Maquette : planche
+« Ordinateur » du canevas, validée sur le principe.
 
 ## Ce qui disparaît
 Grille masonry, tuiles de résumé de l'accueil, notion de widget repliable, écran de réordonnancement,
