@@ -3,19 +3,21 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ThemeToggle } from './ThemeToggle';
 
-const themeState = vi.hoisted(() => ({ theme: 'dark' as 'light' | 'dark', setTheme: vi.fn() }));
+const themeState = vi.hoisted(() => ({
+  theme: 'dark' as 'light' | 'dark',
+  setPreference: vi.fn(),
+}));
 
 vi.mock('../../context/ThemeContext', () => ({
   useTheme: () => ({
     theme: themeState.theme,
-    setTheme: themeState.setTheme,
-    toggleTheme: vi.fn(),
+    setPreference: themeState.setPreference,
   }),
 }));
 
 beforeEach(() => {
   themeState.theme = 'dark';
-  themeState.setTheme.mockClear();
+  themeState.setPreference.mockClear();
 });
 
 describe('ThemeToggle', () => {
@@ -34,11 +36,11 @@ describe('ThemeToggle', () => {
   it('asks for the chosen theme', () => {
     render(<ThemeToggle />);
     fireEvent.click(screen.getByRole('button', { name: 'Thème clair' }));
-    expect(themeState.setTheme).toHaveBeenCalledWith('light');
+    expect(themeState.setPreference).toHaveBeenCalledWith('light');
 
     themeState.theme = 'light';
     render(<ThemeToggle />);
     fireEvent.click(screen.getAllByRole('button', { name: 'Thème sombre' })[1]);
-    expect(themeState.setTheme).toHaveBeenCalledWith('dark');
+    expect(themeState.setPreference).toHaveBeenCalledWith('dark');
   });
 });

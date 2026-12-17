@@ -3,12 +3,28 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme {
-  --font-sans: Inter, system-ui, -apple-system, sans-serif;
-  /* Titles and big figures; the files are self-hosted (CSP: font-src 'self'), see main.tsx. */
-  --font-display: 'Bricolage Grotesque Variable', Inter, system-ui, sans-serif;
+  /* Self-hosted (CSP: font-src 'self'), see main.tsx. */
+  --font-sans: 'Figtree Variable', system-ui, -apple-system, sans-serif;
+  --font-display: 'Figtree Variable', system-ui, -apple-system, sans-serif;
 
-  /* Corner of a bento tile (widget, home tile, dialog). */
+  /* Corners: a block (section, screen card), a row or small card, a pill (999px = full). */
+  --radius-block: 22px;
+  --radius-row: 16px;
   --radius-tile: 1.75rem;
+
+  /* Pièces palette: values per theme in the base layer below. */
+  --color-canvas: var(--pc-canvas);
+  --color-surface: var(--pc-surface);
+  --color-ink: var(--pc-ink);
+  --color-muted: var(--pc-muted);
+  --color-line: var(--pc-line);
+  --color-gauge: var(--pc-gauge);
+  --color-accent: var(--pc-accent);
+  --color-data: var(--pc-data);
+  --color-comfort: var(--pc-comfort);
+  --color-success: var(--pc-success);
+  --color-danger: var(--pc-danger);
+  --color-selected: var(--pc-selected);
 
   /* Line heights of Tailwind 3 (rem): v4's ratios (e.g. calc(1 / 0.75)) round each text line
      about 1px shorter, and the layout drifted by up to 36px down the dashboard. */
@@ -36,7 +52,6 @@
   --color-destructive: hsl(var(--destructive));
   --color-destructive-foreground: hsl(var(--destructive-foreground));
 
-  --color-success: hsl(var(--success));
   --color-success-foreground: hsl(var(--success-foreground));
 
   --color-warning: hsl(var(--warning));
@@ -45,10 +60,8 @@
   --color-info: hsl(var(--info));
   --color-info-foreground: hsl(var(--info-foreground));
 
-  --color-muted: hsl(var(--muted));
   --color-muted-foreground: hsl(var(--muted-foreground));
 
-  --color-accent: hsl(var(--accent));
   --color-accent-foreground: hsl(var(--accent-foreground));
 
   --color-popover: hsl(var(--popover));
@@ -66,7 +79,6 @@
   --color-aqua: #00e5d4;
   --color-lilac: #c9b8ff;
   --color-cobalt: #5b2eff;
-  --color-ink: #14171a;
 }
 
 /*
@@ -84,6 +96,38 @@
   ::backdrop,
   ::file-selector-button {
     border-color: var(--color-gray-200, currentcolor);
+  }
+}
+
+@layer base {
+  :root {
+    --pc-canvas: #edeef0;
+    --pc-surface: #ffffff;
+    --pc-ink: #16181d;
+    --pc-muted: #5b6270;
+    --pc-line: #dadde2;
+    --pc-gauge: #fbd38d;
+    --pc-accent: #3b6fd9;
+    --pc-data: #c9ced8;
+    --pc-comfort: #eef1f5;
+    --pc-success: #d7efdf;
+    --pc-danger: #b42318;
+    --pc-selected: #e3e8f4;
+  }
+
+  .dark {
+    --pc-canvas: #121419;
+    --pc-surface: #1d2027;
+    --pc-ink: #eceef2;
+    --pc-muted: #a1a8b4;
+    --pc-line: #2a2e36;
+    --pc-gauge: #7a5a1e;
+    --pc-accent: #7ea6f2;
+    --pc-data: #3a3f49;
+    --pc-comfort: #262a32;
+    --pc-success: #1f4630;
+    --pc-danger: #f97066;
+    --pc-selected: #2b3550;
   }
 }
 
@@ -168,7 +212,7 @@
   }
 
   body {
-    @apply bg-background font-sans text-foreground;
+    @apply bg-canvas font-sans text-ink;
   }
 }
 

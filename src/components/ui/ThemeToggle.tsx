@@ -16,7 +16,7 @@ const OPTIONS = [
  * @returns The switch, as a group of two pressed / unpressed buttons.
  */
 export const ThemeToggle = () => {
-  const { theme, setTheme } = useTheme();
+  const { theme, setPreference } = useTheme();
 
   return (
     <div
@@ -35,7 +35,7 @@ export const ThemeToggle = () => {
             aria-label={label}
             aria-pressed={isActive}
             title={label}
-            onClick={() => setTheme(value)}
+            onClick={() => setPreference(value)}
             className={cn(
               'flex size-9 items-center justify-center rounded-full transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden',
               isActive
