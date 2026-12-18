@@ -9,7 +9,7 @@ const temperature = Array.from({ length: 25 }, (_, hour) => 19 + hour / 10);
 const humidity = [50, 55];
 
 describe('ClimateChart', () => {
-  it('draws a panel per measure with its range, and reads the hour under the pointer', () => {
+  it('draws both measures on one chart with their range, and reads the hour under the pointer', () => {
     render(
       <ClimateChart
         now={NOW}
@@ -31,14 +31,14 @@ describe('ClimateChart', () => {
         ]}
       />,
     );
-    expect(screen.getByText('Température (°)')).toBeInTheDocument();
+    expect(screen.getByText('Température (°, à gauche)')).toBeInTheDocument();
+    expect(screen.getByText('Humidité (%, à droite)')).toBeInTheDocument();
+    // Noon 24 h ago is the window's start: only last midnight is marked.
+    expect(screen.getAllByTestId('climate-chart-day-mark')).toHaveLength(1);
+    expect(screen.getByText('minuit')).toBeInTheDocument();
     const temperaturePanel = screen.getByRole('img', {
-      name: /Température sur 24 heures : de 19° à 21,4°, 21,4° maintenant/,
+      name: 'Sur 24 heures : Température de 19° à 21,4°, 21,4° maintenant ; Humidité de 50 % à 55 %, 55 % maintenant',
     });
-    expect(
-      screen.getByRole('img', { name: /Humidité sur 24 heures : de 50 % à 55 %/ }),
-    ).toBeInTheDocument();
-
     temperaturePanel.getBoundingClientRect = () => ({ left: 0, width: 240 }) as DOMRect;
     fireEvent.pointerMove(temperaturePanel, { clientX: 240 });
     expect(screen.getByText('12 h : 21,4°, 55 %')).toBeInTheDocument();
