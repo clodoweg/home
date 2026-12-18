@@ -8,7 +8,7 @@ import { mockAllApis } from '../../fixtures/api-mocks';
 import { bypassClerkAuth } from '../../fixtures/auth';
 import { ADMIN_PROFILE } from '../../fixtures/users';
 import { ALL_HA_STATES } from '../../fixtures/mock-data/ha-states';
-import { waitForDashboardReady } from '../../helpers/assertions';
+import { roomGauge, waitForDashboardReady } from '../../helpers/assertions';
 
 test.describe('API Error Scenarios', () => {
   test.beforeEach(async ({ page }) => {
@@ -32,7 +32,7 @@ test.describe('API Error Scenarios', () => {
 
     await page.goto('/#maison');
 
-    await expect(page.getByTestId('menu-button')).toBeVisible({ timeout: 15_000 });
+    await waitForDashboardReady(page);
     await expect(page.locator('text=App Crash')).toHaveCount(0);
     await expect(page.locator('text=Something went wrong')).toHaveCount(0);
   });
@@ -55,9 +55,8 @@ test.describe('API Error Scenarios', () => {
     await page.goto('/#maison');
     await waitForDashboardReady(page);
 
-    // Tenter une action (toggle lumière)
-    const lightToggle = page.getByTestId('light-toggle-salon');
-    await expect(lightToggle).toHaveText('ON');
+    const lightToggle = roomGauge(page, 'Salon');
+    await expect(lightToggle).toHaveAttribute('aria-pressed', 'true');
     const failedCall = page.waitForResponse(
       (r) =>
         r.url().includes('/api/ha/call') &&
@@ -68,7 +67,7 @@ test.describe('API Error Scenarios', () => {
     await failedCall;
 
     // Optimistic update rolled back after the error, and the user is told why
-    await expect(lightToggle).toHaveText('ON');
+    await expect(lightToggle).toHaveAttribute('aria-pressed', 'true');
     await expect(page.getByText('Action impossible')).toBeVisible();
     await expect(page.locator('text=App Crash')).toHaveCount(0);
   });
@@ -129,7 +128,7 @@ test.describe('API Error Scenarios', () => {
     await expect(page.locator('text=App Crash')).toHaveCount(0);
   });
 
-  test("erreur 500 sur enedis — widget electricité gère l'erreur", async ({ page }) => {
+  test("erreur 500 sur enedis — l'écran Énergie reste debout", async ({ page }) => {
     await mockAllApis(page, {
       userProfile: ADMIN_PROFILE,
       haStates: ALL_HA_STATES,
@@ -144,13 +143,14 @@ test.describe('API Error Scenarios', () => {
       },
     });
 
-    await page.goto('/#maison');
+    await page.goto('/#energie');
     await waitForDashboardReady(page);
 
+    await expect(page.getByTestId('energy-screen')).toBeVisible();
     await expect(page.locator('text=App Crash')).not.toBeVisible();
   });
 
-  test("erreur 500 sur grdf — widget gaz gère l'erreur", async ({ page }) => {
+  test("erreur 500 sur grdf — l'écran Énergie reste debout", async ({ page }) => {
     await mockAllApis(page, {
       userProfile: ADMIN_PROFILE,
       haStates: ALL_HA_STATES,
@@ -165,9 +165,10 @@ test.describe('API Error Scenarios', () => {
       },
     });
 
-    await page.goto('/#maison');
+    await page.goto('/#energie');
     await waitForDashboardReady(page);
 
+    await expect(page.getByTestId('energy-screen')).toBeVisible();
     await expect(page.locator('text=App Crash')).not.toBeVisible();
   });
 });

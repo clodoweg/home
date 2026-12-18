@@ -1,18 +1,13 @@
-/** printer — Status label and remaining time of the 3D printer, shared by its widget and the home screen. */
+/** printer — Status label and remaining time of the 3D printer, shared by the devices screen and the control room. */
 
 /**
- * Translates print status strings into French badge labels and styling.
+ * Translates print status strings into French labels.
  *
  * @param {unknown} status Raw status from Home Assistant
- * @returns {{ label: string; bgClass: string; textClass: string }} Translated status object
+ * @returns {{ label: string }} Translated status
  */
-export function formatPrintStatus(status: unknown): {
-  label: string;
-  bgClass: string;
-  textClass: string;
-} {
-  if (typeof status !== 'string')
-    return { label: 'Inconnu', bgClass: 'bg-muted', textClass: 'text-muted-foreground' };
+export function formatPrintStatus(status: unknown): { label: string } {
+  if (typeof status !== 'string') return { label: 'Inconnu' };
 
   const norm = status.trim().toLowerCase();
   switch (norm) {
@@ -22,29 +17,25 @@ export function formatPrintStatus(status: unknown): {
     case 'preparing':
       return {
         label: 'En cours',
-        bgClass: 'bg-primary/20',
-        textClass: 'text-primary',
       };
     case 'paused':
     case 'pause':
-      return { label: 'En pause', bgClass: 'bg-warning/15', textClass: 'text-warning' };
+      return { label: 'En pause' };
     case 'finish':
     case 'finished':
     case 'success':
       return {
         label: 'Terminé',
-        bgClass: 'bg-info/15',
-        textClass: 'text-success',
       };
     case 'idle':
     case 'standby':
     case 'ready':
-      return { label: 'En attente', bgClass: 'bg-secondary', textClass: 'text-muted-foreground' };
+      return { label: 'En attente' };
     case 'offline':
     case 'unavailable':
-      return { label: 'Hors ligne', bgClass: 'bg-destructive/15', textClass: 'text-destructive' };
+      return { label: 'Hors ligne' };
     default:
-      return { label: status, bgClass: 'bg-secondary', textClass: 'text-foreground' };
+      return { label: status };
   }
 }
 

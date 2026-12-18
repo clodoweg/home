@@ -14,7 +14,7 @@ import {
 import { OTHER_FLOOR, compareByUserOrder, compareFloors } from './floors';
 import { isHueLight } from './ha-groups';
 import { calculateRemainingMinutes, formatPrintStatus } from './printer';
-import { formatProgramName } from '../components/widgets/washing-machine/labels';
+import { formatProgramName } from './washer-labels';
 
 type Metadata = Record<string, { area: string; floor?: string; model: string }>;
 

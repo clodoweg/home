@@ -14,8 +14,10 @@ const DIST = new URL('../dist/', import.meta.url).pathname;
 const BUDGETS = {
   // index-*.js and the modulepreloaded chunks (Clerk), measured at 188 KB.
   startupJs: 215,
-  // Largest lazy chunk: recharts, measured at 106 KB.
-  chunk: 125,
+  // Largest lazy chunk: the history charts with recharts, measured at 128 KB (December 2026).
+  // Recharts used to sit in its own 106 KB chunk shared with the widget charts; the history is now
+  // its only user, so the two chunks became one (less code in all, one chunk larger).
+  chunk: 145,
   // 9.7 KB with Tailwind 4 (6.8 with v3: v4 adds its theme variables and @property rules).
   css: 12,
 };

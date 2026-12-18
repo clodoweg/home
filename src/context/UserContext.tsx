@@ -15,7 +15,7 @@ import {
   setTokenRefreshHandler,
   type UserProfile as ApiUserProfile,
 } from '../services/api';
-import { hasPermission } from '../utils/permissions';
+import { canControlAlarm, hasPermission } from '../utils/permissions';
 import { logger } from '../lib/logger';
 import { useAppAuth, useAppUser, type AppUser } from '../utils/test-auth';
 import { localStore } from '../utils/local-store';
@@ -55,6 +55,8 @@ interface UserContextType {
   isAdmin: boolean;
   canAccessHistory: boolean;
   canAccessCameras: boolean;
+  /** Whether the back lets this user change the alarm mode (otherwise it is shown read-only). */
+  canControlAlarm: boolean;
   /**
    * Session token, set at sign-in and kept for the whole session: it gates requests and is their
    * fallback. Requests send Clerk's current token (setTokenProvider), so a renewal does not
@@ -339,6 +341,7 @@ export const UserProvider = ({ children }: { children: React.ReactNode }) => {
       isAdmin: profile?.group === 'admin',
       canAccessHistory: hasPermission(profile, 'history'),
       canAccessCameras: hasPermission(profile, 'cameras'),
+      canControlAlarm: canControlAlarm(profile),
       token,
       refreshToken,
       user,

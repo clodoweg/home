@@ -54,7 +54,7 @@ export const LIGHT_STATES: MockHAState[] = [
 
 // ── Alarm ────────────────────────────────────────────────────────────────────────
 
-export const ALARM_STATES: MockHAState[] = [
+const ALARM_STATES: MockHAState[] = [
   {
     entity_id: 'alarm_control_panel.alarme_maison',
     state: 'armed_away',
@@ -194,7 +194,7 @@ const SWITCH_STATES: MockHAState[] = [
 
 // ── Weather ──────────────────────────────────────────────────────────────────────
 
-export const WEATHER_STATES: MockHAState[] = [
+const WEATHER_STATES: MockHAState[] = [
   {
     entity_id: 'weather.maison',
     state: 'cloudy',

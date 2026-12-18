@@ -46,8 +46,8 @@ test.describe('Purge des données à la déconnexion', () => {
       await caches.open('api-get');
     });
 
-    await page.getByTestId('menu-button').click();
-    await page.getByTestId('menu-item-logout').click();
+    await page.goto('/#reglages');
+    await page.getByTestId('settings-logout').click();
 
     await expect(page.getByText('Se connecter avec Google')).toBeVisible();
     await expect.poll(() => userStorageKeys(page)).toEqual([]);

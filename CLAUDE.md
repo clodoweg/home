@@ -2,8 +2,8 @@
 
 Tableau de bord domotique : SPA **Vite 8 + React 19** installable en PWA, qui pilote Home Assistant
 via le back `home-back` (lumières, climat, spa, prises, caméras Arlo, alarme, Petkit, énergie
-Enedis/GRDF/Suez, météo). UI Tailwind 4 en tuiles « bento » (thèmes clair et sombre), auth Clerk (Core 3), déployée sur
-Vercel depuis `main`. Navigateurs : Safari / iOS 16.4+, Chrome 111+, Firefox 128+.
+Enedis/GRDF/Suez, météo). UI Tailwind 4 en écrans « Pièces » (thèmes clair, sombre et auto), auth
+Clerk (Core 3), déployée sur Vercel depuis `main`. Navigateurs : Safari / iOS 16.4+, Chrome 111+, Firefox 128+.
 
 ## Commandes
 
@@ -49,24 +49,29 @@ lint-staged (`eslint --fix`, `prettier --write` sur les fichiers indexés).
 - `src/hooks/` : hooks TanStack Query par domaine ; clés dans `src/lib/query-keys.ts` (hiérarchiques,
   préfixe = domaine). Les calculs des widgets vivent dans des hooks (`useGasWidgetData`,
   `useFountainDay`…) ou des modules purs (`energy-series.ts`, `petkit/feeder-records.ts`,
-  `lib/floors.ts`). `useDashboardWidgets.tsx` construit la map `id → widget` et applique les droits.
-- `src/context/` : `UserContext` (Clerk, profil, droits), `WidgetPreferencesContext` (ordre,
-  visibilité, seuils : lus dans le profil `/api/user/me`, enregistrés côté back avec rollback),
+  `lib/floors.ts`, `lib/home-summary.ts`).
+- `src/context/` : `UserContext` (Clerk, profil, droits), `WidgetPreferencesContext` (widgets,
+  pièces et capteurs masqués, seuils, lus dans le profil `/api/user/me` et enregistrés côté back
+  avec rollback ; l'ordre enregistré n'est plus lu),
   `ThemeContext`, `QueryProvider`.
 - `src/constants/entities.ts` : les `entity_id` Home Assistant dont dépend le tableau de bord ; un
   renommage dans HA se reporte là.
-- `src/screens/DashboardScreen.tsx` : écran principal. Pas de routeur : la section affichée est le
-  hash de l'URL (`#maison`, lu par `useSection`), les liens de navigation sont de simples `<a href>`.
-  Un lien `#maison/lights` (`widgetHref`, plusieurs ids joints par `+`) ouvre la section, n'y déplie
-  que ces widgets (`unfoldOnly`, enregistré comme un repli manuel), fait défiler jusqu'au premier
-  puis ramène le hash à `#maison`.
-  `src/constants/sections.ts` range chaque widget dans une section (Maison, Énergie, Sécurité,
-  Animaux, Appareils) ; l'accueil (`HomeOverview`, sans hash) montre des tuiles de résumé
-  (`HomeSummaryTiles` : jour et météo, sécurité, lumières, animaux, appareils ; `EnergySummaryTile`, `TemperatureSummaryTile`, `PlugsSummaryTile`), et rien d'autre : chaque bloc
-  ou partie de bloc n'apparaît que pour un widget visible, à partir des états déjà chargés
-  (`lib/home-summary.ts`, hooks des widgets). Une section sans widget visible
-  (droits, widgets masqués) disparaît de la navigation.
-- Onglet **Historique** (`#historique`, droit `history`, `screens/history/`) : semaine, mois, année ou
+- `src/app/` : l'interface (direction « Pièces », décembre 2026). Pas de routeur : l'écran est le
+  hash de l'URL (`routes.ts`, `useRoute` ; `#securite`, `#piece/salon`, `#chat`, `#historique`,
+  `#alertes`, `#reglages` ; sans hash, Maison), les liens sont de simples `<a href>`, le retour
+  arrière Android marche. Les anciens liens (`#animaux/feeder`, alertes déjà envoyées) ouvrent
+  l'écran qui montre la même chose. `AppShell` (profil, premier chargement HA, retour au premier
+  plan, `TabBar` en bas sur téléphone, `SideNav` dès 1280 px) ; `ScreenOutlet` choisit l'écran ;
+  `useAccess` dit quels widgets (au sens des préférences : `lights`, `alarm`, `arlo`…) l'utilisateur
+  voit selon ses droits, ce qu'il a masqué et ce que HA remonte, et donc quels onglets et écrans il
+  peut ouvrir (un écran refusé, même par l'URL, ramène à Maison).
+- Écrans (`src/app/screens/`) : `HomeScreen` (téléphone : phrase d'état, alarme et ration en un
+  appui, jauges des pièces, températures), `ControlRoom` (dès 1280 px : toutes les informations
+  sur une page, en réutilisant les blocs exportés par les autres écrans), `RoomScreen`, `CatScreen`,
+  `SecurityScreen`, `EnergyScreen`, `history/HistoryScreen`, `DevicesScreen`, `AlertsScreen`,
+  `SettingsScreen` (thème, pièces, capteurs et blocs affichés, seuils, catégories d'alertes,
+  déconnexion). Briques visuelles : `src/components/kit/`.
+- Écran **Historique** (`#historique`, droit `history`, `app/screens/history/`, ouvert depuis Énergie) : semaine, mois, année ou
   12 mois glissants (`rolling` : les 12 derniers mois complets, avancent d'un mois), comparaison avec
   la même période un an plus tôt (`lib/history/period.ts`), quantités ou euros
   (`lib/history/tariffs.ts` : Base réglementé, prix repère CRE du gaz, prix Suez de l'eau ; part
@@ -81,29 +86,32 @@ lint-staged (`eslint --fix`, `prettier --write` sur les fichiers indexés).
   totaux, ni dans les moyennes « par jour ») ; l'écart à N-1 se calcule jour par jour sur les seuls
   jours connus des deux côtés (`comparableDayTotals`), quelle que soit la vue. L'écran est statique (en chunk à la demande, il cassait `check:dist`) ; ses graphiques
   recharts passent par `LazyHistoryCharts`. Clés `history` non persistées.
-- `src/components/ui/` : primitives réutilisables ; `src/components/widgets/` : widgets par domaine.
+- `src/components/kit/` : briques de l'interface (`Surface`, `RoomGauge`, `Segmented`, `Switch`,
+  `Stepper`, `BarStrip`…) ; `src/components/ui/` : `SecureImage`, `Sparkline`, `Skeleton`, toasts,
+  `ProfileGuard`, `Button`, `ChartLoadBoundary`.
 - `e2e/` : Playwright, `approach-1-mocked/` (seule suite ; projets desktop et mobile).
 - Design system : `STYLE-GUIDE.md`. Guide des tests (unitaires et E2E) : `TESTING.md`.
 
 ## Pièges non évidents
 
-- Performance : un widget mémoïsé ne doit recevoir que ses entités, avec une référence stable
-  (`useStableValue`, ou une entité trouvée dans le cache, déjà stable) ; un callback passé à un
-  widget doit être stable (`useCallback` sur des dépendances stables, jamais sur l'objet renvoyé
-  par `useMutation`). Les graphiques passent par `components/ui/LazyCharts.tsx` (recharts chargé
-  au premier affichage) ; les animations (paquet `motion`, import `motion/react`) utilisent `m`
-  (pas `motion`) sous `LazyMotion strict`.
-  Une donnée affichée seulement dans le corps d'un widget ne se charge que widget déplié.
+- Performance : un callback passé à un bloc doit être stable (`useCallback` sur des dépendances
+  stables, jamais sur l'objet renvoyé par `useMutation`). Recharts ne sert qu'à l'Historique,
+  chargé au premier affichage (`LazyHistoryCharts`, `ChartLoadBoundary`) ; les autres graphiques
+  sont en SVG ou en barres CSS. Les animations (`motion/react`) utilisent `m` sous
+  `LazyMotion strict`. Une donnée d'un écran ne se charge que cet écran ouvert (rien d'historique
+  au démarrage).
 - `refetchOnWindowFocus` vaut **false** : le rafraîchissement au retour au premier plan est orchestré
-  par `DashboardScreen` via `visibilitychange`, **en arrière-plan** : plus de voile bloquant, quel
-  que soit l'âge des données (l'en-tête montre « MAJ hh:mm » et une icône qui tourne).
-- Premier affichage : seul Home Assistant le retient ; Petkit (souvent lent) arrive après, le bloc
-  Animaux montre un squelette en attendant (`home-summary-pets-loading`).
+  par `AppShell` via `visibilitychange`, **en arrière-plan** : jamais de voile bloquant, quel que
+  soit l'âge des données.
+- Premier affichage : seul le **premier** chargement de Home Assistant le retient (`isFirstLoad` de
+  `useHAData`) ; s'il échoue, l'appli s'affiche quand même : une nouvelle tentative d'une requête
+  sans données repasse en `pending` et ramenait l'appli derrière son chargeur, en boucle. Petkit
+  (souvent lent) arrive après, la ration montre un squelette en attendant (`home-feed-loading`).
 - Le cache React Query est **persisté dans localStorage** (`src/lib/query-client.ts`), par
   utilisateur et seulement pour les domaines de `PERSISTABLE_ROOT_KEYS`. Si tu changes la forme d'une
   donnée en cache, incrémente `CACHE_BUSTER`, sinon les clients relisent l'ancien format. Le cache
   relu a au plus **7 jours** (`MAX_AGE_MS`, `gcTime` au moins égal). Les états
-  HA y sont écrits sans leurs groupes (`serializeCache`) ; le tableau de bord attend la relecture
+  HA y sont écrits sans leurs groupes (`serializeCache`) ; l'appli attend la relecture
   (`useIsRestoring`) avant de se peindre.
 - Données utilisateur sur l'appareil : tout est purgé au logout et au changement de compte
   (`src/lib/user-data.ts`). Une nouvelle clé localStorage contenant des données utilisateur doit
@@ -112,9 +120,9 @@ lint-staged (`eslint --fix`, `prettier --write` sur les fichiers indexés).
   nouvelle version toutes les 30 min quand elle est à l'écran et à chaque retour au premier plan ;
   le nouveau service worker prend la main tout de suite, la page se recharge aussitôt si elle est
   cachée, sinon au prochain retour ou après 30 s sans interaction (jamais en plein usage).
-- Alertes (admins seulement, comme côté back) : la cloche de l'en-tête (`AppHeader`, badge des non
-  lues) ouvre `screens/AlertsScreen.tsx` : les alertes des 30 derniers jours (`GET /api/notifications` ;
-  cloche et push sont le seul canal, Telegram a été retiré), lues à l'ouverture, chacune ouvrant son widget
+- Alertes (admins seulement, comme côté back) : la cloche de l'en-tête de Maison (`HomeHeader`,
+  pastille des non lues) ouvre `#alertes` (`app/screens/AlertsScreen.tsx`) : les alertes des 30 derniers jours (`GET /api/notifications` ;
+  cloche et push sont le seul canal, Telegram a été retiré), lues à l'ouverture, chacune ouvrant son écran
   (`lib/alert-notifications.ts`, partagé avec le service worker) ; et l'interrupteur des
   notifications push de l'appareil (`usePushSubscription`, clé VAPID du back). Le service worker
   affiche le push et prévient la page (`hsh-push-received`), qui recharge la liste ; la liste se
@@ -124,7 +132,12 @@ lint-staged (`eslint --fix`, `prettier --write` sur les fichiers indexés).
   états temps réel, ni images.
 - Permissions : `canAccessHistory` / `canAccessCameras` sont calculés dans `UserContext` par
   `hasPermission` (`src/utils/permissions.ts`), qui reproduit la règle du back (drapeau du groupe ou
-  groupe admin). Un widget refusé renvoie `null` dans `useDashboardWidgets`.
+  groupe admin). `useAccess` en tire les blocs, onglets et écrans visibles.
+  `canControlAlarm` reproduit `canCallHAService` du back pour l'alarme (admin, ou groupe `user`
+  avec `alarm_control` ; jamais `children`) : sans lui, l'alarme se montre sans commandes, car
+  le back enverrait un 403. Un bloc qui plante au rendu (date invalide du back) est remplacé par
+  « indisponible » (`BlockBoundary`, autour de chaque écran et de chaque bloc de Maison et de la
+  salle de contrôle), jamais l'écran entier.
 - Tests unitaires (Vitest + Testing Library + MSW, `src/**/*.test.ts(x)`) : le réseau passe par
   MSW (`src/test/msw-server.ts`, toute requête non gérée échoue) et `VITE_API_URL` vaut un hôte
   `.invalid`. Seuils de couverture bloquants dans `vitest.config.mts` (80 % par fichier, 95 % sur les
@@ -205,78 +218,44 @@ lint-staged (`eslint --fix`, `prettier --write` sur les fichiers indexés).
   (« Types, lint, unit tests, build »), celui de `e2e.yml` et CodeQL. Un contrôle exigé doit
   tourner sur toute PR : pas de `paths-ignore` sur `pull_request` dans `ci.yml` et `e2e.yml`.
 
-## Refonte UI de novembre 2026 : état et reprise
+## Refonte « Pièces » de décembre 2026 : état et reprise
 
-L'interface a été entièrement refaite (PR #6 à #18, toutes fusionnées dans `main`, que Vercel déploie).
-Direction retenue : « Bento », thèmes clair et sombre (maquettes : canevas Claude « Refonte Home —
-maquettes », non versionné). Le back, les services, hooks, permissions et le cache n'ont pas bougé.
-
-**Ce qui existe**
-
-- Navigation par sections (`constants/sections.ts`, hash d'URL) ; accueil sans hash.
-- Sections : `WidgetGrid` en masonry (grille CSS, `useMasonryRows`, placement dense) ; les widgets
-  `wide` de `WIDGET_CONFIG` (Lumières, Température, Caméras) prennent deux colonnes sur ordinateur,
-  une sur téléphone. Dans ces widgets larges, les étages (Lumières, Température) et les caméras se
-  rangent deux par ligne dès que le widget fait 768 px (requête de conteneur `@3xl`).
-- Les widgets ne se replient que sur téléphone (< 768 px, `canFold` de `WidgetPreferencesContext`) :
-  sur ordinateur, ils sont toujours dépliés, sans chevron, et les replis enregistrés (préférences,
-  `unfoldOnly`) restent ceux du téléphone, sans y toucher.
-- Un clic sur une tuile ouvre la section de son widget avec **seulement ce widget déplié** (sur
-  téléphone ; sur ordinateur, il fait seulement défiler jusqu'au widget) ; dans
-  les tuiles de résumé, chaque bloc (appareil, compteur, animal, caméra, alarme) ouvre son widget
-  et la flèche ouvre ceux de la tuile.
-- Accueil (`screens/HomeOverview.tsx`, en masonry sur deux colonnes dès 1280 px : `useMasonryRows`) : tuiles de résumé (`screens/HomeSummaryTiles.tsx` :
-  `TodayTile` (en `cobalt` comme Températures), `LightsSummaryTile`, `PetsSummaryTile`, `DevicesSummaryTile`, `SecuritySummaryTile` ; `screens/EnergySummaryTile.tsx`, `screens/TemperatureSummaryTile.tsx`, `screens/PlugsSummaryTile.tsx`), seuls depuis le 15 novembre 2026 : les petites tuiles par widget
-  ont été retirées à la demande de l'utilisateur. Les calculs sont dans `lib/home-summary.ts`.
-- Design : tokens et tons dans `global.css` ; `Tone`, `TONE_CLASSES` et `WIDGET_CONFIG` dans
-  `constants/widgets.ts` ; détails dans `STYLE-GUIDE.md`. Tons actuels : lumières `sun`, animaux
-  `tangerine`, sécurité `coral`, énergie `lime`, météo/spa `aqua`, climat `cobalt` ; `lilac` n'a plus
-  de domaine (contrôles seulement).
-  Les tuiles de l'accueil gardent ces tons pleins : des variantes pastel ont été essayées (PR #27,
-  #28) puis retirées à la demande de l'utilisateur. Depuis le 19 novembre 2026, palette « néon »
-  choisie par l'utilisateur parmi cinq (valeurs dans `global.css` et `STYLE-GUIDE.md`).
+L'interface a été refaite de zéro (spec `docs/superpowers/specs/2026-12-17-refonte-front-design.md`,
+plan `docs/superpowers/plans/2026-12-17-refonte-front.md`, maquettes : canevas Claude « Refonte
+Home — directions », page Pièces). Elle remplace la version « Bento » de novembre (sections,
+masonry, tuiles de résumé, tons néon, widgets repliables, réordonnancement) : rien n'en reste.
+Le back, les services, hooks de données, permissions et le cache n'ont pas bougé. Visuel :
+`STYLE-GUIDE.md`.
 
 **Règles décidées avec l'utilisateur (à respecter)**
 
-- Une tuile ne montre **que des données que son widget affiche aussi**, avec les mêmes exclusions
-  (capteurs et pièces masqués). Le code de sélection est partagé, pas dupliqué :
-  `lib/temperature-sensors.ts` (`listTemperatureSensors`) sert le widget Température et l'accueil,
-  `lib/printer.ts` (statut et temps restant) le widget Imprimante et l'accueil, `lib/arlo.ts`
-  (caméras et URL de leur dernière image) le widget Caméras et l'accueil, `lib/comfort.ts` (niveau de
-  confort d'une température ou d'une humidité selon les seuils) le widget Température et l'accueil.
-  Un nouveau chiffre d'accueil se calcule dans `lib/home-summary.ts` ou par un hook de widget.
-- Les pièces masquées sont exclues partout : compteur de lumières, interrupteurs de pièce,
-  « Tout allumer / éteindre » (ils n'agissent que sur les pièces visibles).
-- Tuile « Aujourd'hui » : la température « Dehors » est celle du capteur extérieur de la maison
-  (capteur visible dont l'étage ou la pièce s'appelle « Extérieur »), la météo seulement à défaut ;
-  le salon est le capteur de la pièce « Salon », à défaut le premier capteur intérieur visible. Les prévisions se chargent dès l'ouverture de l'accueil.
-- « Donner une ration » sert la ration en un seul appui, comme « Nourrir » dans le widget (PR #17,
-  qui a retiré la confirmation en deux appuis) ; la ration apparaît aussitôt (`useOptimisticFeed`).
-- Tuile « Sécurité » : bouton Activer / Désactiver de l'alarme en un appui (activer = mode absence,
-  `alarm_arm_away`) ; une vignette par caméra, qui montre la dernière image connue sans déclencher
-  de capture (seul le widget Caméras en déclenche). Sans le droit caméras, seule l'alarme apparaît.
-- Tuile « Énergie » : électricité, gaz et eau, chacun avec son dernier jour connu (hausse ou baisse
-  par rapport à la veille, ±2 % = stable) et ses 7 derniers jours contre la semaine d'avant. Les
-  chiffres viennent des hooks des widgets (vue semaine et sous-titre) via `lib/energy-summary.ts` ;
-  la comparaison des semaines ne retient que les jours connus des deux côtés (un jour à 0 = pas encore
-  relevé ou estimation écartée). Un compteur masqué quitte la tuile ; sans le droit historique, pas de tuile.
-- Tuile « Températures » : une carte par capteur du widget Température (mêmes capteurs et pièces
-  masqués, même ordre), groupées par étage, avec température, humidité et une pastille de confort
-  par valeur (seuils de l'utilisateur : vert, orange, rouge). Des étages consécutifs à un seul capteur
-  (Cave, Extérieur) partagent une rangée sous un titre commun (« Cave · Extérieur »). Dès 1280 px (et
-  avec le droit historique), chaque carte trace ses 24 dernières heures sous ses valeurs, un point par heure
-  (`lib/hourly-readings.ts` : la valeur en vigueur à chaque heure, puis la valeur actuelle) : une courbe libellée par mesure
-  (température, humidité) avec min et max du jour, point sur la valeur actuelle, repères « il y a
-  24 h » / « maintenant » (`ui/Sparkline`, même requête
-  `useHABatchHistory` que les tendances du widget) ; rien n'est chargé sur téléphone.
-- Tuile « Prises » : une ligne par prise du widget (PC, TV ; données de `home-summary.ts`), état et
-  puissance, bouton Allumer / Éteindre en un appui (état optimiste, comme le widget).
-- Un appareil dont le widget est visible mais qui ne remonte rien (spa, lave-linge, imprimante) a
-  une ligne « Indisponible » dans la tuile Appareils.
-- Les couleurs ne s'écrivent plus en dur : tokens et tons uniquement (exceptions : frise de
-  l'alarme, `TimelineChart`).
+- Les quatre gestes fréquents (lumières, températures, alarme, ration du chat) se font depuis
+  Maison en un appui, sans confirmation ; un geste fréquent qui demande d'ouvrir un écran est un
+  échec. Alarme : un appui = absence (`alarm_arm_away`) ou coupée ; la Nuit est sur Sécurité.
+- Sur ordinateur (≥ 1280 px), **toutes les informations sur une seule page** (`ControlRoom`), avec
+  les mêmes blocs que le mobile ; un bloc sans droit ou masqué disparaît.
+  Elle montre aussi ce que le téléphone garde sur ses écrans : 30 jours par compteur, courbes 24 h
+  des capteurs intérieurs, détections des caméras, prévisions à 4 jours, toutes les clims.
+- Alarme déclenchée ou en délai d'entrée : en rouge, et la phrase d'accueil le dit ; injoignable :
+  « Indisponible », sans commandes.
+- Pièces et capteurs masqués exclus partout : jauges, « Tout éteindre » (n'agit que sur les pièces
+  visibles), températures, courbes, historique. Le code de sélection est partagé, pas dupliqué
+  (`lib/temperature-sensors.ts`, `lib/printer.ts`, `lib/arlo.ts`, `lib/comfort.ts`,
+  `lib/home-summary.ts`, `lib/room-climate.ts`).
+- « Dehors » = capteur visible de l'étage ou de la pièce « Extérieur », la météo seulement à défaut ;
+  le salon = capteur de la pièce « Salon », à défaut le premier capteur intérieur visible.
+- La ration apparaît aussitôt (`useOptimisticFeed`) et se compte en rations, pas en grammes.
+- Caméras : la dernière image connue, jamais de capture au chargement ; « Prendre une photo » à la
+  demande. Sans le droit caméras, seule l'alarme reste sur Sécurité.
+- Énergie : dernier jour connu et écart à la veille, 30 jours en barres, 7 jours contre la semaine
+  d'avant sur les seuls jours connus des deux côtés (un jour à 0 = pas encore relevé), euros du
+  mois hors abonnement. Sans le droit historique, ni Énergie ni Historique.
+- Un appareil visible qui ne remonte rien : « Indisponible ».
+- Retirés volontairement : pompe, filtration et bulles du spa, réordonnancement des widgets, nombre
+  sur la cloche (une pastille suffit).
+- Couleurs : tokens uniquement, aucune valeur en dur.
 
-**Flux de travail utilisé** (à reprendre)
+**Flux de travail** (à reprendre)
 
 1. Partir de `origin/main` : `git fetch origin main && git checkout -B claude/<branche> origin/main`.
 2. `npm run verify` (Node 24) avant de pousser ; voir `TESTING.md` pour l'environnement local.
@@ -287,15 +266,14 @@ maquettes », non versionné). Le back, les services, hooks, permissions et le c
    Demande de l'utilisateur (15 novembre 2026) : un changement terminé et vérifié est poussé, mis en
    PR et fusionné **automatiquement** dès que la CI est verte, sans lui redemander.
 
-**Pas encore fait / à vérifier en production**
+**À vérifier en production**
 
 - Tout a été vu avec les données simulées des E2E. À contrôler sur `home.psaltery.org` avec les
-  vraies données : interrupteurs par pièce (pièces avec groupe et ampoules), « Donner une ration »,
-  salon, prévisions, tuile Sécurité (vignettes des deux caméras, bouton de l'alarme), tuile Énergie (dates des derniers relevés Enedis, GRDF, Suez), tuile Appareils (lave-linge absent des données E2E par défaut), connexion Google (non couverte par les E2E).
+  vraies données : glissement d'intensité sur une pièce (groupe et ampoules), ration, mode Nuit de
+  l'alarme et son journal, vignettes des deux caméras, dates des derniers relevés Enedis, GRDF et
+  Suez, lave-linge (absent des données E2E par défaut), connexion Google (non couverte par les E2E).
 - Une preview Vercel ne sert pas à recetter (CORS du back, voir `TESTING.md`) ; ajouter l'origine de
   preview à `home-back` permettrait de le faire.
-- Changer la couleur d'un domaine se fait
-  dans `WIDGET_CONFIG`, `SECTIONS`, la tuile de résumé concernée et `STYLE-GUIDE.md`.
 
 ## Projet multi-dépôts
 

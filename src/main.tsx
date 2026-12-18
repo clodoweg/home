@@ -5,8 +5,8 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from '../App';
-// Display font, self-hosted (the CSP only allows fonts from 'self'): the weight axis, no opsz/wdth.
-import '@fontsource-variable/bricolage-grotesque/wght.css';
+// Figtree, self-hosted (the CSP only allows fonts from 'self'): the weight axis only.
+import '@fontsource-variable/figtree/wght.css';
 import '../global.css';
 import { logger } from './lib/logger';
 import { watchForAppUpdates, type AppUpdateWatcher } from './lib/app-update';

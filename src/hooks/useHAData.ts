@@ -33,7 +33,7 @@ export function useHAData(autoRefresh: boolean = true) {
     staleTime: 45_000,
     refetchInterval: autoRefresh ? 30_000 : false,
     refetchIntervalInBackground: false,
-    // The return to the foreground is orchestrated by DashboardScreen (visibilitychange).
+    // The return to the foreground is orchestrated by AppShell (visibilitychange).
     refetchOnWindowFocus: false,
   });
 
@@ -61,6 +61,9 @@ export function useHAData(autoRefresh: boolean = true) {
     error: statesQuery.error,
     dataUpdatedAt: statesQuery.dataUpdatedAt,
     isLoading: statesQuery.isLoading,
+    // A refetch of a query without data goes back to `pending`: without the error count, a failed
+    // first load would put the app back behind its loader at every retry, and loop.
+    isFirstLoad: statesQuery.isLoading && statesQuery.errorUpdateCount === 0,
     isFetching: statesQuery.isFetching,
   };
 }

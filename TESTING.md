@@ -27,7 +27,7 @@ Assistant ou Clerk.
 - `src/test/query-wrapper.tsx` : `createTestQueryClient()` (sans nouvelle tentative) et
   `createQueryWrapper(client)` pour `renderHook` / `render`.
 - `src/test/hooks/ha-fixtures.ts` (`makeHAState`), `src/test/services/helpers.ts`
-  (`loadFreshServices` pour l'état de module de `client.ts`), `src/test/context/widget-stub.tsx`.
+  (`loadFreshServices` pour l'état de module de `client.ts`).
 
 ### Conventions
 
@@ -60,20 +60,19 @@ avec ses tests.
 ```
 e2e/
 ├── approach-1-mocked/
-│   ├── widgets/       un spec par widget (+ captures visuelles *-snapshots/)
-│   ├── actions/       actions utilisateur (lumières, spa, alarme, Petkit, prises…)
+│   ├── screens/       un spec par écran (Maison, Pièce, Le chat, Sécurité, Énergie, Historique,
+│   │                  Appareils, Alertes, Réglages, salle de contrôle, navigation)
+│   ├── actions/       mise à jour optimiste et retour en arrière
 │   ├── api/           erreurs du back, reprise après 401
 │   ├── permissions/   vues admin / user / children / non autorisé
-│   ├── screens/       Réorganiser, Notifications
-│   └── *.spec.ts      menu, purge de session, retour au premier plan
+│   └── *.spec.ts      purge de session, retour au premier plan
 ├── fixtures/
 │   ├── api-mocks.ts   mockAllApis : toutes les routes du back, mêmes enveloppes que le back
 │   ├── auth.ts        bypassClerkAuth : session simulée, aucun appel Clerk
 │   ├── users.ts       ADMIN_PROFILE, USER_PROFILE, CHILDREN_PROFILE
 │   └── mock-data/     données par source (états HA, Enedis, GRDF, Suez, Petkit)
 ├── helpers/
-│   ├── assertions.ts       waitForDashboardReady, expectWidgetVisible
-│   └── widget-selectors.ts sélecteurs data-testid centralisés
+│   └── assertions.ts  waitForDashboardReady, navLink, openScreen, roomGauge
 └── summary-reporter.ts
 ```
 
@@ -84,35 +83,26 @@ ordinaire ne sert pas aux E2E, et un serveur déjà lancé sur le port est réut
 
 ### Deux projets
 
-- `mocked` : Chromium desktop. `mocked-mobile` : WebKit, iPhone 14. **Les deux tournent en CI**,
-  et le mobile a ses propres sélecteurs (navigation en barre basse, réglages en feuille fermée par
-  `overlay-close-button-mobile` ; sur ordinateur, `overlay-close-button`).
-- Les widgets vivent dans des sections : un spec ouvre celle de son widget (`page.goto('/#maison')`,
-  voir `WIDGET_SECTION` dans `e2e/helpers/widget-selectors.ts`) ou y navigue (`openSection`,
-  `showWidget` dans `e2e/helpers/assertions.ts`). L'accueil (`/`) ne montre que les tuiles
-  de résumé `home-summary-today`,
-  `home-summary-lights`, `home-summary-pets`, `home-summary-devices` (lignes `home-device-<id>`) et
-  `home-summary-security` (`home-alarm-toggle`, vignettes `home-camera-<id>`), `home-summary-energy` (lignes `home-energy-<id>`, avec `-last`, `-day-trend`, `-week`, `-week-trend`), `home-summary-temperature` (cartes `home-room-<entity_id>`, avec `-temp`, `-humidity`), `home-summary-plugs` (lignes `home-plug-<pc|tv>`, avec `-state`, `-toggle`) (`screens/home.spec.ts` couvre les blocs affichés,
-  les widgets masqués, « Tout allumer / éteindre », la bascule d'une pièce et la ration).
+- `mocked` : Chromium desktop (1280 × 720 : salle de contrôle et barre latérale). `mocked-mobile` :
+  WebKit, iPhone 14 (barre basse). **Les deux tournent en CI.** `navLink` trouve le lien visible
+  des deux navigations ; un spec qui vise l'écran Maison du téléphone fixe sa fenêtre
+  (`test.use({ viewport: { width: 412, height: 915 } })`), celui de la salle de contrôle la sienne
+  (1440 × 900).
+- Un spec ouvre son écran par l'URL (`page.goto('/#securite')`) ou par la navigation
+  (`openScreen`). Chaque écran a un `data-testid` (`home-screen`, `security-screen`…) et chaque
+  bloc le sien (`home-lights`, `security-cameras`, `control-energy`…), écrits directement dans
+  les specs. Les jauges des pièces : `roomGauge(page, 'Salon')`, état dans `aria-pressed`.
 - Localement : `npx playwright install chromium webkit` une fois.
 
-### Créer un widget
-
-**Source de vérité : [`.claude/skills/new-widget/SKILL.md`](.claude/skills/new-widget/SKILL.md)**
-(composant, enregistrement, préférences, sélecteurs, mocks, spec, permissions).
-
-### Modifier un widget existant
+### Ajouter ou modifier un écran
 
 | Modification                 | À mettre à jour                                                      |
 | ---------------------------- | -------------------------------------------------------------------- |
-| Titre ou texte visible       | `widgets/<widget>.spec.ts` (`getByText`)                             |
-| Nouvelle section ou action   | un `test()` qui la vérifie (action : l'appel exact reçu par le mock) |
-| `data-testid`                | `helpers/widget-selectors.ts` et les specs qui l'utilisent           |
+| Texte visible                | le spec de l'écran (`getByText`, `getByRole`)                        |
+| Nouveau bloc ou action       | un `test()` qui la vérifie (action : l'appel exact reçu par le mock) |
+| `data-testid`                | les specs qui l'utilisent (`grep -r "mon-testid" e2e/`)              |
 | Format d'une réponse du back | `fixtures/mock-data/*` et `api-mocks.ts`, **et** le back             |
 | Droits                       | `permissions/*-view.spec.ts`                                         |
-| Rendu volontairement changé  | régénérer les captures Linux (ci-dessous)                            |
-
-Trouver les tests concernés : `grep -r "widget-mon-widget\|MonWidget" e2e/`.
 
 ### Pièges fréquents
 
@@ -120,7 +110,7 @@ Trouver les tests concernés : `grep -r "widget-mon-widget\|MonWidget" e2e/`.
 | -------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
 | Le glob `**/api/foo` ne matche pas `**/api/foo?param=1`                    | Terminer par `**` : `**/api/foo**`                                           |
 | Le mock ne renvoie pas la bonne enveloppe (`{ preferences }`, tableau nu…) | Recopier exactement la réponse du back                                       |
-| Le widget ne s'affiche pas                                                 | `widgetOrder`, `useDashboardWidgets.tsx` et les droits du profil             |
+| Un bloc ne s'affiche pas                                                   | `useAccess` (`src/app/useAccess.ts`), les widgets masqués et les droits      |
 | `actionCalls` vs `serviceCalls`                                            | `/api/ha/call` alimente les deux (`actionCalls` est l'ancien nom)            |
 | Une surcharge de route doit gagner                                         | `mockAllApis(page, { overrides: { '/api/…': handler } })`                    |
 | Attendre une réponse lente                                                 | Bloquer la route sur une promesse que le test libère, jamais un délai fixe   |
@@ -128,17 +118,16 @@ Trouver les tests concernés : `grep -r "widget-mon-widget\|MonWidget" e2e/`.
 
 ### Captures visuelles
 
-Deux tests comparent une capture (`lights.spec.ts`, `temperature.spec.ts`). Les références
-n'existent que pour Linux (`*-linux.png`), produites dans l'image Docker de Playwright de la CI ;
-ailleurs le test est sauté. Après un changement de rendu voulu :
+Aucun test ne compare de capture depuis la refonte de décembre 2026. Un `toHaveScreenshot` ajouté
+n'a de référence que pour Linux (`*-linux.png`), produite dans l'image Docker de Playwright de la
+CI ; ailleurs il se saute. Pour créer ou mettre à jour les références :
 
 1. GitHub → Actions → **« Update Linux snapshots »** → Run workflow, sur la branche du changement.
 2. Télécharger l'artefact `linux-snapshots`, remplacer les `*-linux.png`, commiter.
 
-Une capture générée hors de cette image diffère de quelques pixels (polices WebKit) : en local, la
-capture « Température » mobile échoue d'1 px, et c'est normal. Si la CI échoue sur une capture,
-télécharge l'artefact `playwright-report` du job `e2e`, copie le `*-actual.png` du test en échec à la
-place du `*-linux.png`, et commite (c'est ainsi que la référence mobile a été corrigée).
+Une capture générée hors de cette image diffère de quelques pixels (polices WebKit). Si la CI
+échoue sur une capture, télécharge l'artefact `playwright-report` du job `e2e`, copie le
+`*-actual.png` du test en échec à la place du `*-linux.png`, et commite.
 
 La version de `@playwright/test` doit rester celle de l'image (`e2e.yml`, `update-snapshots.yml`) :
 changer l'une impose de régénérer les captures.
