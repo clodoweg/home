@@ -57,7 +57,7 @@ export function climateSeries(
 }
 
 /** The room's sensor over the last 24 h, against the user's indoor comfort band. */
-const TemperatureBlock = ({ row, name }: { row: TemperatureSensorRow; name: string }) => {
+const TemperatureBlock = ({ row }: { row: TemperatureSensorRow }) => {
   const { canAccessHistory } = useUserProfile();
   const { tempThresholds } = useWidgetPreferences();
   const now = useNow();
@@ -97,12 +97,6 @@ const TemperatureBlock = ({ row, name }: { row: TemperatureSensorRow; name: stri
         now={now}
         series={climateSeries(values, humidity, band)}
       />
-      {values.length > 1 && (
-        <p className="text-xs text-muted">
-          Bande grise : ta zone de confort, {formatDegrees(band[0])} à {formatDegrees(band[1])} (
-          {name.toLowerCase()}).
-        </p>
-      )}
     </Surface>
   );
 };
@@ -300,7 +294,7 @@ export const RoomScreen = ({
           </div>
         </div>
       )}
-      {sensor && visibleWidgets.has('temperature') && <TemperatureBlock row={sensor} name={name} />}
+      {sensor && visibleWidgets.has('temperature') && <TemperatureBlock row={sensor} />}
       {climate && <ClimateBlock entity={climate} />}
     </div>
   );

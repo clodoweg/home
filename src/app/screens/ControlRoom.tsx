@@ -301,7 +301,6 @@ const TemperatureCurves = () => {
           </div>
         ))}
       </div>
-      <p className="text-xs text-muted">Bande grise : ta zone de confort.</p>
     </Surface>
   );
 };
