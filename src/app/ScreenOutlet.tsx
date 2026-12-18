@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import type { Route, Screen } from './routes';
 import { PendingScreen } from './screens/PendingScreen';
 import { CatScreen } from './screens/CatScreen';
+import { DevicesScreen } from './screens/DevicesScreen';
 import { EnergyScreen } from './screens/EnergyScreen';
 import { HomeScreen } from './screens/HomeScreen';
 import { RoomScreen } from './screens/RoomScreen';
@@ -75,6 +76,8 @@ export const ScreenOutlet = ({
       return <SecurityScreen visibleWidgets={visibleWidgets} />;
     case 'energie':
       return <EnergyScreen visibleWidgets={visibleWidgets} />;
+    case 'appareils':
+      return <DevicesScreen visibleWidgets={visibleWidgets} />;
     case 'historique':
       return <History visibleWidgets={visibleWidgets} />;
     case 'alertes':
