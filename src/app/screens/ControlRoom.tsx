@@ -10,7 +10,7 @@ import { fr } from 'date-fns/locale';
 import { BarStrip } from '../../components/kit/BarStrip';
 import { Surface } from '../../components/kit/Surface';
 import { Switch } from '../../components/kit/Switch';
-import { Sparkline } from '../../components/ui/Sparkline';
+import { ClimateChart } from '../../components/kit/ClimateChart';
 import { useUserProfile } from '../../context/UserContext';
 import { useCatFeed } from '../../hooks/petkit/useCatFeed';
 import { useAlertNotifications } from '../../hooks/useAlertNotifications';
@@ -46,7 +46,7 @@ import {
   type SupplyFigures,
 } from './EnergyScreen';
 import { FeedCardView, LightsSection, TemperaturesSection } from './HomeScreen';
-import { ClimateBlock } from './RoomScreen';
+import { ClimateBlock, climateSeries } from './RoomScreen';
 import { AlarmBlock, CamerasSection, DetectionsBlock } from './SecurityScreen';
 
 /** One supply on one line: last day read and its change against the day before. */
@@ -267,34 +267,41 @@ const ClimatesBlock = () => {
   ));
 };
 
-/** Each indoor sensor over the last 24 h (with the history right, like the room screen). */
+/** Each indoor sensor over the last 24 h, temperature and humidity (with the history right). */
 const TemperatureCurves = () => {
   const { canAccessHistory } = useUserProfile();
+  const { tempThresholds } = useWidgetPreferences();
   const { indoor } = useHouseTemperatures();
   const now = useNow();
-  const ids = useMemo(() => indoor.map((row) => row.tempId), [indoor]);
+  const ids = useMemo(
+    () => indoor.flatMap((row) => (row.humId ? [row.tempId, row.humId] : [row.tempId])),
+    [indoor],
+  );
   const { data: history } = useHABatchHistory({
     entityIds: ids,
     hours: 24,
     enabled: canAccessHistory && ids.length > 0,
   });
+  const band = [tempThresholds.tempIndoorMinOrange, tempThresholds.tempIndoorMaxOrange] as const;
   const rows = indoor
-    .map((row) => ({ row, values: hourlyReadings(history?.[row.tempId], now) }))
-    .filter(({ values }) => values.length > 1);
+    .map((row) => ({
+      row,
+      temperature: hourlyReadings(history?.[row.tempId], now),
+      humidity: row.humId ? hourlyReadings(history?.[row.humId], now) : [],
+    }))
+    .filter(({ temperature }) => temperature.length > 1);
   if (rows.length === 0) return null;
   return (
     <Surface title="24 heures" data-testid="control-curves">
-      <div className="grid grid-cols-2 gap-x-6 gap-y-3">
-        {rows.map(({ row, values }) => (
-          <div key={row.tempId} className="flex items-center gap-3">
-            <span className="w-28 truncate text-sm">{row.name}</span>
-            <Sparkline values={values} endDot className="h-8 flex-1 text-accent" />
-            <span className="w-16 text-right text-sm whitespace-nowrap text-muted tabular-nums">
-              {Math.round(Math.min(...values))}–{Math.round(Math.max(...values))}°
-            </span>
+      <div className="grid grid-cols-2 gap-x-6 gap-y-5">
+        {rows.map(({ row, temperature, humidity }) => (
+          <div key={row.tempId} className="flex flex-col gap-1">
+            <h3 className="text-sm font-semibold">{row.name}</h3>
+            <ClimateChart now={now} series={climateSeries(temperature, humidity, band)} />
           </div>
         ))}
       </div>
+      <p className="text-xs text-muted">Bande grise : ta zone de confort.</p>
     </Surface>
   );
 };

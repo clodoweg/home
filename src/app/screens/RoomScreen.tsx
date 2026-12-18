@@ -8,9 +8,9 @@ import { BackLink } from '../../components/kit/BackLink';
 import { Segmented } from '../../components/kit/Segmented';
 import { Stepper } from '../../components/kit/Stepper';
 import { Surface } from '../../components/kit/Surface';
-import { Sparkline } from '../../components/ui/Sparkline';
 import { useUserProfile } from '../../context/UserContext';
 import { useWidgetPreferences } from '../../context/WidgetPreferencesContext';
+import { ClimateChart, type ClimateSeries } from '../../components/kit/ClimateChart';
 import { useHABatchHistory } from '../../hooks/useHABatchHistory';
 import { useHAData } from '../../hooks/useHAData';
 import { useHAState } from '../../hooks/useHAState';
@@ -30,18 +30,48 @@ const formatDegrees = (value: number) =>
 
 const LEVEL_STEP = 10;
 
+/**
+ * Temperature and humidity series of a sensor for `ClimateChart`.
+ *
+ * @param temperature - Hourly temperatures.
+ * @param humidity - Hourly humidity (empty without a humidity sensor).
+ * @param band - Comfort band of the temperature.
+ * @returns The series.
+ */
+export function climateSeries(
+  temperature: number[],
+  humidity: number[],
+  band?: readonly [number, number],
+): ClimateSeries[] {
+  return [
+    {
+      label: 'Température',
+      unit: '°',
+      values: temperature,
+      decimals: 1,
+      colorClass: 'text-accent',
+      band,
+    },
+    { label: 'Humidité', unit: '%', values: humidity, decimals: 0, colorClass: 'text-humidity' },
+  ];
+}
+
 /** The room's sensor over the last 24 h, against the user's indoor comfort band. */
 const TemperatureBlock = ({ row, name }: { row: TemperatureSensorRow; name: string }) => {
   const { canAccessHistory } = useUserProfile();
   const { tempThresholds } = useWidgetPreferences();
   const now = useNow();
-  const ids = useMemo(() => [row.tempId], [row.tempId]);
+  const ids = useMemo(
+    () => (row.humId ? [row.tempId, row.humId] : [row.tempId]),
+    [row.tempId, row.humId],
+  );
   const { data: history } = useHABatchHistory({
     entityIds: ids,
     hours: 24,
     enabled: canAccessHistory,
   });
   const values = hourlyReadings(history?.[row.tempId], now);
+  const humidity = row.humId ? hourlyReadings(history?.[row.humId], now) : [];
   const band = [tempThresholds.tempIndoorMinOrange, tempThresholds.tempIndoorMaxOrange] as const;
   const min = values.length > 0 ? Math.min(...values) : null;
   const max = values.length > 0 ? Math.max(...values) : null;
@@ -62,18 +92,16 @@ const TemperatureBlock = ({ row, name }: { row: TemperatureSensorRow; name: stri
           )}
         </span>
       </div>
+      <ClimateChart
+        data-testid="room-climate-chart"
+        now={now}
+        series={climateSeries(values, humidity, band)}
+      />
       {values.length > 1 && (
-        <>
-          <Sparkline values={values} band={band} endDot className="h-[90px] text-accent" />
-          <div className="flex justify-between text-xs text-muted">
-            <span>il y a 24 h</span>
-            <span>maintenant</span>
-          </div>
-          <p className="text-xs text-muted">
-            Bande grise : ta zone de confort, {formatDegrees(band[0])} à {formatDegrees(band[1])} (
-            {name.toLowerCase()}).
-          </p>
-        </>
+        <p className="text-xs text-muted">
+          Bande grise : ta zone de confort, {formatDegrees(band[0])} à {formatDegrees(band[1])} (
+          {name.toLowerCase()}).
+        </p>
       )}
     </Surface>
   );
