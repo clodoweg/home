@@ -3,14 +3,14 @@
  * edited locally, validated, then saved in one call.
  */
 import React, { useId, useState } from 'react';
-import { useWidgetPreferences } from '../../context/WidgetPreferencesContext';
-import { useUserProfile } from '../../context/UserContext';
-import { cn } from '../../lib/utils';
+import { useWidgetPreferences } from '../../../context/WidgetPreferencesContext';
+import { useUserProfile } from '../../../context/UserContext';
+import { cn } from '../../../lib/utils';
 import type {
   HumidityThresholds,
   NotificationThresholds,
   TemperatureThresholds,
-} from '../../services/api';
+} from '../../../services/api';
 
 type AlertThresholds = Omit<NotificationThresholds, 'notificationHumidityThreshold'>;
 
@@ -151,9 +151,8 @@ const findValidationError = (draft: ThresholdsDraft, isAdmin: boolean): string |
 };
 
 const INPUT_CLASS =
-  'w-full rounded-xl border border-border bg-background px-3 py-2 text-sm text-foreground focus:border-primary focus:outline-hidden';
-const LABEL_CLASS =
-  'mb-1 block text-[10px] font-bold uppercase tracking-wider text-muted-foreground';
+  'w-full rounded-xl border border-line bg-surface px-3 py-2 text-sm text-ink focus:border-accent focus:outline-hidden';
+const LABEL_CLASS = 'mb-1 block text-xs text-muted';
 
 interface ThresholdInputProps {
   label: string;
@@ -285,15 +284,15 @@ export const ThresholdsTab = () => {
   );
 
   return (
-    <form onSubmit={handleSave} className="mx-auto flex max-w-[800px] flex-col gap-6">
+    <form onSubmit={handleSave} className="flex flex-col gap-4">
       {message && (
         <div
           role="status"
           className={cn(
             'rounded-xl p-4 text-center text-xs font-semibold',
             message.includes('succès')
-              ? 'border border-success/20 bg-success/10 text-success'
-              : 'border border-destructive/20 bg-destructive/10 text-destructive',
+              ? 'border border-line bg-success text-ink'
+              : 'border border-danger/30 bg-danger/15 text-danger',
           )}
         >
           {message}
@@ -304,10 +303,8 @@ export const ThresholdsTab = () => {
         {GROUPS.map((group) => {
           const unit = group.kind === 'temp' ? '°C' : '%';
           return (
-            <div key={group.prefix} className="rounded-2xl bg-muted p-5">
-              <h3 className="mb-4 text-xs font-bold tracking-wider text-primary uppercase">
-                {group.title}
-              </h3>
+            <div key={group.prefix} className="rounded-row bg-canvas p-4">
+              <h3 className="mb-4 text-[15px] font-bold">{group.title}</h3>
               <div className="grid grid-cols-2 gap-4">
                 {LEVELS.map(({ level, label }) => {
                   const key = group.prefix + level;
@@ -327,32 +324,24 @@ export const ThresholdsTab = () => {
         })}
 
         {isAdmin && (
-          <div className="rounded-2xl bg-muted p-5 md:col-span-2">
-            <h3 className="mb-4 text-xs font-bold tracking-wider text-primary uppercase">
-              Seuils des alertes (Admin)
-            </h3>
+          <div className="rounded-row bg-canvas p-4 md:col-span-2">
+            <h3 className="mb-4 text-[15px] font-bold">Seuils des alertes (Admin)</h3>
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-              <div className="rounded-xl border border-border bg-background p-4">
-                <h4 className="mb-3 text-[11px] font-bold tracking-widest text-foreground uppercase">
-                  Spa
-                </h4>
+              <div className="rounded-row bg-surface p-4">
+                <h4 className="mb-3 text-sm font-semibold">Spa</h4>
                 {alertInput('notificationSpaTempThreshold', 'Alerte Température Spa (°C)', 'spa')}
               </div>
 
-              <div className="rounded-xl border border-border bg-background p-4">
-                <h4 className="mb-3 text-[11px] font-bold tracking-widest text-foreground uppercase">
-                  Températures Ambiantes
-                </h4>
+              <div className="rounded-row bg-surface p-4">
+                <h4 className="mb-3 text-sm font-semibold">Températures Ambiantes</h4>
                 <div className="grid grid-cols-2 gap-3">
                   {alertInput('notificationTempMinThreshold', 'Min (°C)', 'temp-min')}
                   {alertInput('notificationTempMaxThreshold', 'Max (°C)', 'temp-max')}
                 </div>
               </div>
 
-              <div className="rounded-xl border border-border bg-background p-4 sm:col-span-2">
-                <h4 className="mb-3 text-[11px] font-bold tracking-widest text-foreground uppercase">
-                  Taux d'Humidité
-                </h4>
+              <div className="rounded-row bg-canvas p-4 sm:col-span-2">
+                <h4 className="mb-3 text-sm font-semibold">Taux d'Humidité</h4>
                 <div className="grid grid-cols-2 gap-3">
                   {alertInput('notificationHumidityMinThreshold', 'Min (%)', 'hum-min', true)}
                   {alertInput('notificationHumidityMaxThreshold', 'Max (%)', 'hum-max', true)}
@@ -365,7 +354,7 @@ export const ThresholdsTab = () => {
 
       <button
         type="submit"
-        className="flex w-full cursor-pointer items-center justify-center rounded-xl bg-primary px-4 py-2.5 text-sm font-bold text-primary-foreground transition-all hover:bg-primary/95 disabled:opacity-50"
+        className="flex min-h-12 w-full cursor-pointer items-center justify-center rounded-full bg-ink px-4 text-sm font-bold text-surface transition-all hover:bg-ink/90 disabled:opacity-50"
         disabled={isSaving}
       >
         {isSaving ? 'Sauvegarde...' : 'Sauvegarder les seuils'}

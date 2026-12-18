@@ -1,16 +1,15 @@
 /** AlertsScreen tests — alerts listed and marked read on opening, links to widgets, push switch, dates. */
 import { render, screen, waitFor } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw/http';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { API_URL } from '../services/client';
-import { server } from '../test/msw-server';
-import { createQueryWrapper, createTestQueryClient } from '../test/query-wrapper';
+import { API_URL } from '../../services/client';
+import { server } from '../../test/msw-server';
+import { createQueryWrapper, createTestQueryClient } from '../../test/query-wrapper';
 import { AlertsScreen, formatAlertTime } from './AlertsScreen';
 
 const profile = vi.hoisted(() => ({ token: 'jwt' as string | null, isAdmin: true }));
 
-vi.mock('../context/UserContext', () => ({
+vi.mock('../../context/UserContext', () => ({
   useUserProfile: () => profile,
 }));
 
@@ -53,8 +52,8 @@ afterEach(() => {
   Reflect.deleteProperty(window, 'Notification');
 });
 
-const renderScreen = (onClose = vi.fn()) =>
-  render(<AlertsScreen onClose={onClose} />, {
+const renderScreen = () =>
+  render(<AlertsScreen />, {
     wrapper: createQueryWrapper(createTestQueryClient()),
   });
 
@@ -70,14 +69,9 @@ describe('AlertsScreen', () => {
     expect(screen.getByTestId('alert-2')).toHaveAttribute('data-unread', 'true');
   });
 
-  it('opens the screen of an alert and closes the panel', async () => {
-    const onClose = vi.fn();
-    const user = userEvent.setup();
-    renderScreen(onClose);
-    const link = await screen.findByTestId('alert-1');
-    expect(link).toHaveAttribute('href', '#chat');
-    await user.click(link);
-    expect(onClose).toHaveBeenCalled();
+  it('links each alert to its screen', async () => {
+    renderScreen();
+    expect(await screen.findByTestId('alert-1')).toHaveAttribute('href', '#chat');
   });
 
   it('says when there is no alert, without marking anything', async () => {

@@ -12,7 +12,7 @@ import { SectionNav } from '../components/ui/SectionNav';
 import { WidgetGrid } from '../components/ui/WidgetGrid';
 // Static on purpose: as a lazy chunk it splits UserContext into a shared chunk, where the
 // build no longer drops the simulated auth (caught by check:dist).
-import { AlertsScreen } from './AlertsScreen';
+import { AlertsScreen } from '../app/screens/AlertsScreen';
 import { HomeOverview } from './HomeOverview';
 // Static for the same reason; its recharts charts are loaded on first display (LazyHistoryCharts).
 import { HistoryScreen } from '../app/screens/history/HistoryScreen';
@@ -40,7 +40,7 @@ const ReorderScreen = React.lazy(() =>
 );
 
 const NotificationsScreen = React.lazy(() =>
-  import('./NotificationsScreen').then((m) => ({ default: m.NotificationsScreen })),
+  import('../app/screens/settings/AlertCategories').then((m) => ({ default: m.AlertCategories })),
 );
 
 /**
@@ -68,7 +68,6 @@ export const DashboardScreen = () => {
     'none' | 'main' | 'reorder' | 'notifications' | 'alerts'
   >('none');
   const { enabled: alertsEnabled, unread: unreadAlerts } = useAlertNotifications();
-  const closeMenu = useCallback(() => setActiveMenu('none'), []);
   const [autoRefresh, setAutoRefresh] = useState(true);
   const [refreshTrigger, setRefreshTrigger] = useState<number>(0);
 
@@ -389,7 +388,7 @@ export const DashboardScreen = () => {
             />
           )}
           {activeMenu === 'notifications' && <NotificationsScreen />}
-          {activeMenu === 'alerts' && <AlertsScreen onClose={closeMenu} />}
+          {activeMenu === 'alerts' && <AlertsScreen />}
         </Suspense>
         {activeMenu === 'main' && (
           <NavigationMenu

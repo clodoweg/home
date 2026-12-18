@@ -1,16 +1,16 @@
-/** NotificationsScreen tests — stored settings shown, edited and saved; load and save failures explained. */
+/** AlertCategories tests — stored settings shown, edited and saved; load and save failures explained. */
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw/http';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { API_URL } from '../services/client';
-import { server } from '../test/msw-server';
-import { createQueryWrapper, createTestQueryClient } from '../test/query-wrapper';
-import { NotificationsScreen } from './NotificationsScreen';
+import { API_URL } from '../../../services/client';
+import { server } from '../../../test/msw-server';
+import { createQueryWrapper, createTestQueryClient } from '../../../test/query-wrapper';
+import { AlertCategories } from './AlertCategories';
 
 const profile = vi.hoisted(() => ({ token: 'jwt' as string | null }));
 
-vi.mock('../context/UserContext', () => ({
+vi.mock('../../../context/UserContext', () => ({
   useUserProfile: () => profile,
 }));
 
@@ -23,14 +23,14 @@ const serveSettings = (
 ) => server.use(http.get(PREFERENCES_URL, () => HttpResponse.json(settings)));
 
 const renderScreen = () =>
-  render(<NotificationsScreen />, { wrapper: createQueryWrapper(createTestQueryClient()) });
+  render(<AlertCategories />, { wrapper: createQueryWrapper(createTestQueryClient()) });
 
 beforeEach(() => {
   profile.token = 'jwt';
   vi.spyOn(console, 'error').mockImplementation(() => {});
 });
 
-describe('NotificationsScreen', () => {
+describe('AlertCategories', () => {
   it('shows the stored categories', async () => {
     serveSettings();
     renderScreen();
@@ -107,7 +107,7 @@ describe('NotificationsScreen', () => {
       ),
     );
     const client = createTestQueryClient();
-    const first = render(<NotificationsScreen />, { wrapper: createQueryWrapper(client) });
+    const first = render(<AlertCategories />, { wrapper: createQueryWrapper(client) });
     expect(await screen.findByRole('button', { name: /^Spa/ })).toHaveAttribute(
       'aria-pressed',
       'true',
@@ -115,7 +115,7 @@ describe('NotificationsScreen', () => {
     first.unmount();
 
     spaEnabled = false;
-    render(<NotificationsScreen />, { wrapper: createQueryWrapper(client) });
+    render(<AlertCategories />, { wrapper: createQueryWrapper(client) });
 
     await waitFor(() =>
       expect(screen.getByRole('button', { name: /^Spa/ })).toHaveAttribute('aria-pressed', 'false'),

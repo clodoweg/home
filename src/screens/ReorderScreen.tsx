@@ -35,7 +35,7 @@ import { WIDGET_CONFIG } from '../constants/widgets';
 import { getIconForArea, ROOM_ICONS } from '../utils/areaIcons';
 import { cn } from '../lib/utils';
 import { HAState } from '../services/api';
-import { ThresholdsTab } from './reorder/ThresholdsTab';
+import { ThresholdsTab } from '../app/screens/settings/ThresholdsTab';
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 

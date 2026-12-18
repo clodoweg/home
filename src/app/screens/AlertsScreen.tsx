@@ -1,11 +1,10 @@
 /**
- * AlertsScreen — The admin's bell panel: latest alerts (30 days), newest first, each opening its
- * widget; and the switch that sends them as push notifications to this device.
+ * AlertsScreen — The admin's alerts: latest alerts (30 days), newest first, each opening its
+ * screen; and the switch that sends them as push notifications to this device.
  */
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   Bell,
-  BellOff,
   Cat,
   Droplets,
   Footprints,
@@ -18,13 +17,16 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 
-import { Button } from '../components/ui/Button';
-import { Skeleton } from '../components/ui/Skeleton';
-import { useAlertNotifications } from '../hooks/useAlertNotifications';
-import { usePushSubscription } from '../hooks/usePushSubscription';
-import { alertHref } from '../lib/alert-notifications';
-import { cn } from '../lib/utils';
-import type { NotificationCategory } from '../services/api';
+import { BackLink } from '../../components/kit/BackLink';
+import { ScreenTitle } from '../../components/kit/ScreenTitle';
+import { Switch } from '../../components/kit/Switch';
+import { Skeleton } from '../../components/ui/Skeleton';
+import { useAlertNotifications } from '../../hooks/useAlertNotifications';
+import { usePushSubscription } from '../../hooks/usePushSubscription';
+import { alertHref } from '../../lib/alert-notifications';
+import { cn } from '../../lib/utils';
+import type { NotificationCategory } from '../../services/api';
+import { routeHref } from '../routes';
 
 const CATEGORY_ICON: Record<NotificationCategory, LucideIcon> = {
   alarm: ShieldAlert,
@@ -74,46 +76,37 @@ const PushSwitch = () => {
   const subscribed = status === 'subscribed';
   const canToggle = status === 'subscribed' || status === 'unsubscribed';
   return (
-    <div className="flex flex-row items-center gap-3 rounded-2xl bg-muted p-4">
+    <div className="flex min-h-16 items-center gap-3 rounded-block bg-surface px-4 py-3">
       <div className="min-w-0 flex-1">
-        <p className="text-sm font-semibold text-foreground">Notifications sur cet appareil</p>
-        <p data-testid="push-hint" className="mt-0.5 text-xs text-muted-foreground">
+        <p className="font-semibold">Notifications sur cet appareil</p>
+        <p data-testid="push-hint" className="mt-0.5 text-sm text-muted">
           {PUSH_HINT[status]}
         </p>
       </div>
       {canToggle && (
-        <Button
+        <Switch
           data-testid="push-toggle"
-          label={subscribed ? 'Désactiver' : 'Activer'}
-          icon={subscribed ? BellOff : Bell}
-          aria-pressed={subscribed}
-          variant={subscribed ? 'secondary' : 'default'}
-          loading={busy}
-          onClick={() => void (subscribed ? disable() : enable())}
-          className="shrink-0"
+          checked={subscribed}
+          disabled={busy}
+          onChange={() => void (subscribed ? disable() : enable())}
+          label="Notifications sur cet appareil"
         />
       )}
     </div>
   );
 };
 
-interface AlertsScreenProps {
-  /** Closes the panel (when an alert opens its widget). */
-  onClose: () => void;
-}
-
 /**
- * The bell's panel. Opening it marks every alert read; those that were unread stay highlighted
- * until it closes.
+ * The alerts screen (admins). Opening it marks every alert read; those that were unread stay
+ * highlighted while it is open.
  *
- * @param props - The close callback.
- * @returns The panel content.
+ * @returns The screen.
  */
-export const AlertsScreen = ({ onClose }: AlertsScreenProps) => {
+export const AlertsScreen = () => {
   const { notifications, unread, isLoading, markAllRead } = useAlertNotifications();
   const [freshIds, setFreshIds] = useState<ReadonlySet<number> | null>(null);
 
-  // What was new when the panel opened stays highlighted after it is marked read.
+  // What was new when the screen opened stays highlighted after it is marked read.
   if (freshIds === null && !isLoading) {
     setFreshIds(new Set(notifications.filter((item) => !item.read).map((item) => item.id)));
   }
@@ -126,19 +119,20 @@ export const AlertsScreen = ({ onClose }: AlertsScreenProps) => {
   }, [freshIds, unread, markAllRead]);
 
   return (
-    <div data-testid="alerts-screen" className="flex flex-col gap-4 px-4 pb-4 md:px-6 md:pb-6">
+    <div data-testid="alerts-screen" className="flex flex-col gap-4 px-4 pb-6 xl:px-0">
+      <BackLink href={routeHref({ screen: 'maison' })} label="Maison" />
+      <ScreenTitle subtitle="Les alertes des 30 derniers jours. Toucher une alerte ouvre l’écran concerné.">
+        Alertes
+      </ScreenTitle>
       <PushSwitch />
       {isLoading ? (
         <div className="flex flex-col gap-2" aria-busy="true">
-          <Skeleton className="h-16 rounded-2xl" />
-          <Skeleton className="h-16 rounded-2xl" />
-          <Skeleton className="h-16 rounded-2xl" />
+          <Skeleton className="h-16 rounded-row" />
+          <Skeleton className="h-16 rounded-row" />
+          <Skeleton className="h-16 rounded-row" />
         </div>
       ) : notifications.length === 0 ? (
-        <p
-          data-testid="alerts-empty"
-          className="py-8 text-center text-sm font-medium text-muted-foreground"
-        >
+        <p data-testid="alerts-empty" className="py-8 text-center text-muted">
           Aucune alerte ces 30 derniers jours.
         </p>
       ) : (
@@ -150,31 +144,25 @@ export const AlertsScreen = ({ onClose }: AlertsScreenProps) => {
               <li key={item.id}>
                 <a
                   href={alertHref(item.category)}
-                  onClick={onClose}
                   data-testid={`alert-${item.id}`}
                   data-unread={fresh || undefined}
                   className={cn(
-                    'flex flex-row gap-3 rounded-2xl p-3.5 transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden',
-                    fresh ? 'bg-primary/10 hover:bg-primary/15' : 'hover:bg-muted',
+                    'flex flex-row gap-3 rounded-row p-4 text-ink no-underline',
+                    fresh ? 'bg-selected' : 'bg-surface',
                   )}
                 >
-                  <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-muted text-foreground">
-                    <Icon size={18} aria-hidden="true" />
-                  </span>
+                  <Icon size={18} aria-hidden="true" className="mt-0.5 shrink-0 text-muted" />
                   <span className="min-w-0 flex-1">
                     <span className="flex flex-row items-baseline justify-between gap-2">
-                      <span className="truncate text-sm font-semibold text-foreground">
+                      <span className={cn('truncate', fresh ? 'font-bold' : 'font-semibold')}>
                         {item.title}
                         {fresh && <span className="sr-only"> (nouvelle)</span>}
                       </span>
-                      <time
-                        dateTime={item.createdAt}
-                        className="shrink-0 text-xs font-medium text-muted-foreground"
-                      >
+                      <time dateTime={item.createdAt} className="shrink-0 text-xs text-muted">
                         {formatAlertTime(item.createdAt)}
                       </time>
                     </span>
-                    <span className="mt-0.5 block text-sm whitespace-pre-line text-muted-foreground">
+                    <span className="mt-0.5 block text-sm whitespace-pre-line text-muted">
                       {item.body}
                     </span>
                   </span>

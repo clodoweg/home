@@ -1,6 +1,6 @@
 /**
- * Alerts bell (admins): unread badge, panel listing the alerts, read on opening, an alert opening
- * its widget; no bell for other users.
+ * Alerts bell (admins): unread mark, screen listing the alerts, read on opening, an alert opening
+ * its screen; no bell for other users.
  */
 import { test, expect } from '@playwright/test';
 import { mockAllApis } from '../../fixtures/api-mocks';
@@ -15,21 +15,21 @@ test.describe('Cloche des alertes', () => {
     await page.goto('/');
     await waitForDashboardReady(page);
 
-    const bell = page.getByTestId('alerts-button');
-    await expect(page.getByTestId('alerts-badge')).toHaveText('2');
-    await expect(bell).toHaveAccessibleName('Alertes, 2 nouvelles');
+    const bell = page.getByTestId('home-bell');
+    await expect(bell).toHaveAccessibleName('Alertes, 2 non lues');
 
     await bell.click();
-    await expect(page.getByRole('dialog', { name: 'Alertes' })).toBeVisible();
+    await expect(page.getByTestId('alerts-screen')).toBeVisible();
     await expect(page.getByTestId('alert-3')).toContainText('Alarme activée (absence)');
     await expect(page.getByTestId('alert-3')).toHaveAttribute('data-unread', 'true');
     await expect(page.getByTestId('alert-1')).not.toHaveAttribute('data-unread');
     await expect.poll(() => api.alertReads).toEqual([{}]);
-    await expect(page.getByTestId('alerts-badge')).toHaveCount(0);
 
     await page.getByTestId('alert-2').click();
     await expect(page.getByTestId('alerts-screen')).toHaveCount(0);
-    await expect(page.getByTestId('widget-petkit')).toBeVisible();
+    await expect(page.getByTestId('cat-screen')).toBeVisible();
+    await page.goto('/#maison');
+    await expect(page.getByTestId('home-bell')).toHaveAccessibleName('Alertes');
   });
 
   test("n'apparaît pas pour un utilisateur non admin", async ({ page }) => {
@@ -38,7 +38,7 @@ test.describe('Cloche des alertes', () => {
     await page.goto('/');
     await waitForDashboardReady(page);
 
-    await expect(page.getByTestId('menu-button')).toBeVisible();
-    await expect(page.getByTestId('alerts-button')).toHaveCount(0);
+    await expect(page.getByTestId('home-settings')).toBeVisible();
+    await expect(page.getByTestId('home-bell')).toHaveCount(0);
   });
 });

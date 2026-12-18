@@ -1,16 +1,15 @@
 /**
- * NotificationsScreen — Alert categories of admin users: which events reach the bell and the
+ * AlertCategories — Alert categories of admin users: which events reach the bell and the
  * push notifications (alarm / lights / spa / fountain / feeder…).
  */
 import React, { useState } from 'react';
-import { Bell, Check, Loader2 } from 'lucide-react';
-import type { NotificationPreferences, NotificationSettings } from '../services/api';
+import { Check, Loader2 } from 'lucide-react';
+import type { NotificationPreferences, NotificationSettings } from '../../../services/api';
 import {
   useNotificationSettings,
   useSaveNotificationSettings,
-} from '../hooks/useNotificationSettings';
-import { Panel } from '../components/ui/Panel';
-import { logger } from '../lib/logger';
+} from '../../../hooks/useNotificationSettings';
+import { logger } from '../../../lib/logger';
 
 const CATEGORIES: { key: keyof NotificationPreferences; label: string; description: string }[] = [
   { key: 'alarm', label: 'Alarme', description: 'Activation, désactivation, sirène, SOS' },
@@ -50,19 +49,19 @@ const CATEGORIES: { key: keyof NotificationPreferences; label: string; descripti
  *
  * @returns The form once the settings are loaded, or a retry message if they could not be.
  */
-export const NotificationsScreen = () => {
+export const AlertCategories = () => {
   const { data, isError, refetch, isFetching, isFetchedAfterMount } = useNotificationSettings();
 
   // The form is only shown with the stored settings: saving defaults would erase them.
   if (isError && !data) {
     return (
       <div className="flex flex-col items-center gap-3 p-12 text-center">
-        <p className="text-sm text-destructive">Impossible de charger les préférences.</p>
+        <p className="text-sm text-danger">Impossible de charger les préférences.</p>
         <button
           type="button"
           onClick={() => refetch()}
           disabled={isFetching}
-          className="rounded-xl border border-border px-4 py-2 text-sm text-foreground hover:bg-muted disabled:opacity-50"
+          className="rounded-xl border border-line px-4 py-2 text-sm text-ink hover:bg-canvas disabled:opacity-50"
         >
           Réessayer
         </button>
@@ -75,7 +74,7 @@ export const NotificationsScreen = () => {
   if (!data || !isFetchedAfterMount) {
     return (
       <div className="flex justify-center p-12">
-        <Loader2 className="size-6 animate-spin text-primary" />
+        <Loader2 className="size-6 animate-spin text-accent" />
       </div>
     );
   }
@@ -100,62 +99,54 @@ const NotificationsForm = ({ initial }: { initial: NotificationSettings }) => {
   const saving = saveSettings.isPending;
 
   return (
-    <div className="flex flex-col gap-6 p-6">
-      <Panel className="rounded-2xl">
-        <div className="mb-3 flex flex-row items-center gap-2">
-          <Bell size={16} className="text-primary" />
-          <span className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-            Catégories
-          </span>
-        </div>
-        <div className="flex flex-col gap-3">
-          {CATEGORIES.map(({ key, label, description }) => {
-            const enabled = prefs[key] !== false; // default to enabled
-            return (
-              <button
-                key={key}
-                type="button"
-                aria-pressed={enabled}
-                onClick={() => toggle(key)}
-                className="flex flex-row items-center justify-between rounded-xl border border-border p-3 text-left transition-colors hover:bg-muted"
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-2">
+        {CATEGORIES.map(({ key, label, description }) => {
+          const enabled = prefs[key] !== false; // default to enabled
+          return (
+            <button
+              key={key}
+              type="button"
+              aria-pressed={enabled}
+              onClick={() => toggle(key)}
+              className="flex min-h-16 flex-row items-center justify-between gap-3 rounded-row bg-canvas px-4 py-3 text-left"
+            >
+              <div>
+                <p className="font-medium text-ink">{label}</p>
+                <p className="text-xs text-muted">{description}</p>
+              </div>
+              <span
+                className={`flex h-6 w-11 shrink-0 items-center rounded-full p-0.5 transition-colors ${
+                  enabled ? 'bg-accent' : 'bg-data'
+                }`}
               >
-                <div>
-                  <p className="font-medium text-foreground">{label}</p>
-                  <p className="text-xs text-muted-foreground">{description}</p>
-                </div>
                 <span
-                  className={`flex h-6 w-11 items-center rounded-full p-0.5 transition-colors ${
-                    enabled ? 'bg-primary' : 'bg-muted'
+                  className={`size-5 rounded-full bg-surface transition-transform ${
+                    enabled ? 'translate-x-5' : 'translate-x-0'
                   }`}
-                >
-                  <span
-                    className={`size-5 rounded-full bg-white transition-transform ${
-                      enabled ? 'translate-x-5' : 'translate-x-0'
-                    }`}
-                  />
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      </Panel>
+                />
+              </span>
+            </button>
+          );
+        })}
+      </div>
 
       <button
         type="button"
         onClick={handleSave}
         disabled={saving}
-        className="flex flex-row items-center justify-center gap-2 rounded-2xl bg-primary px-6 py-3 font-medium text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-50"
+        className="flex min-h-12 flex-row items-center justify-center gap-2 rounded-full bg-ink px-6 font-medium text-surface transition-opacity hover:opacity-90 disabled:opacity-50"
       >
         {saving ? <Loader2 className="size-4 animate-spin" /> : <Check size={16} />}
         Enregistrer
       </button>
       {saveSettings.isSuccess && (
-        <p role="status" className="text-center text-xs text-success">
+        <p role="status" className="text-center text-xs text-ink">
           Préférences enregistrées
         </p>
       )}
       {saveSettings.isError && (
-        <p role="alert" className="text-center text-xs text-destructive">
+        <p role="alert" className="text-center text-xs text-danger">
           Erreur lors de l'enregistrement. Réessayez dans un instant.
         </p>
       )}

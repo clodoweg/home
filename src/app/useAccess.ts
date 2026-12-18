@@ -32,6 +32,8 @@ const ENERGY_WIDGETS = ['electricity', 'gas', 'water'];
 export interface Access {
   /** Widgets the user may see and has not hidden. */
   visibleWidgets: ReadonlySet<string>;
+  /** Widgets the user may see, hidden ones included (the settings list them). */
+  availableWidgets: readonly string[];
   /** Screens of the tab bar, in order. */
   tabs: Screen[];
   /** Whether a screen may be shown to this user. */
@@ -61,9 +63,8 @@ export function useAccess(): Access {
       alarm: hasAlarm,
       weather: hasWeather,
     };
-    const visibleWidgets = new Set<string>(
-      WIDGET_IDS.filter((id) => allowed[id] !== false && !isWidgetHidden(id)),
-    );
+    const availableWidgets = WIDGET_IDS.filter((id) => allowed[id] !== false);
+    const visibleWidgets = new Set<string>(availableWidgets.filter((id) => !isWidgetHidden(id)));
     const tabs = visibleTabs({
       history: canAccessHistory && ENERGY_WIDGETS.some((id) => visibleWidgets.has(id)),
       securityVisible: visibleWidgets.has('alarm') || visibleWidgets.has('arlo'),
@@ -80,6 +81,6 @@ export function useAccess(): Access {
       energie: tabs.includes('energie'),
       appareils: tabs.includes('appareils'),
     };
-    return { visibleWidgets, tabs, canOpen: (screen: Screen) => extra[screen] };
+    return { visibleWidgets, availableWidgets, tabs, canOpen: (screen: Screen) => extra[screen] };
   }, [canAccessHistory, canAccessCameras, isAdmin, isWidgetHidden, hasAlarm, hasWeather]);
 }

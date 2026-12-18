@@ -11,7 +11,8 @@ import { RoomScreen } from './screens/RoomScreen';
 import { SecurityScreen } from './screens/SecurityScreen';
 // Static on purpose: as a lazy chunk it splits UserContext into a shared chunk, where the build no
 // longer drops the simulated auth (caught by check:dist).
-import { AlertsScreen } from '../screens/AlertsScreen';
+import { AlertsScreen } from './screens/AlertsScreen';
+import { SettingsScreen } from './screens/SettingsScreen';
 // Static for the same reason; its recharts charts are loaded on first display (LazyHistoryCharts).
 import { HistoryScreen } from './screens/history/HistoryScreen';
 import { useHAData } from '../hooks/useHAData';
@@ -27,10 +28,6 @@ const TITLES: Record<Screen, string> = {
   appareils: 'Appareils',
   alertes: 'Alertes',
   reglages: 'Réglages',
-};
-
-const goHome = () => {
-  window.location.hash = '#maison';
 };
 
 /** History screen with the data it is given today (restyled later). */
@@ -81,7 +78,9 @@ export const ScreenOutlet = ({
     case 'historique':
       return <History visibleWidgets={visibleWidgets} />;
     case 'alertes':
-      return <AlertsScreen onClose={goHome} />;
+      return <AlertsScreen />;
+    case 'reglages':
+      return <SettingsScreen />;
     default:
       return <PendingScreen title={TITLES[route.screen]} />;
   }

@@ -3,9 +3,9 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { http, HttpResponse } from 'msw/http';
 import React from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { API_URL } from '../../services/client';
-import { server } from '../../test/msw-server';
-import { WidgetPreferencesProvider } from '../../context/WidgetPreferencesContext';
+import { API_URL } from '../../../services/client';
+import { server } from '../../../test/msw-server';
+import { WidgetPreferencesProvider } from '../../../context/WidgetPreferencesContext';
 import { ThresholdsTab } from './ThresholdsTab';
 
 const user = vi.hoisted(() => ({
@@ -14,8 +14,8 @@ const user = vi.hoisted(() => ({
   isAdmin: false,
 }));
 
-vi.mock('../../context/UserContext', () => ({ useUserProfile: () => user }));
-vi.mock('../../lib/action-feedback', () => ({ notifySaveFailure: vi.fn() }));
+vi.mock('../../../context/UserContext', () => ({ useUserProfile: () => user }));
+vi.mock('../../../lib/action-feedback', () => ({ notifySaveFailure: vi.fn() }));
 
 const renderTab = () =>
   render(
