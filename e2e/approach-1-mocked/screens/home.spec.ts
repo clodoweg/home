@@ -11,6 +11,9 @@ import { waitForDashboardReady } from '../../helpers/assertions';
 const roomGauge = (page: import('@playwright/test').Page, room: string) =>
   page.getByTestId('home-lights').getByRole('button', { name: new RegExp(`^${room}`) });
 
+// The phone home (Android PWA); a computer gets the control room (control-room.spec.ts).
+test.use({ viewport: { width: 412, height: 915 } });
+
 test.describe('Écran Maison', () => {
   test('phrase, pièces et températures', async ({ page }) => {
     await bypassClerkAuth(page, ADMIN_PROFILE);

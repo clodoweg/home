@@ -49,6 +49,7 @@ test.describe('Écran Pièce', () => {
     await page.goto('/#piece/grenier');
     await waitForDashboardReady(page);
 
-    await expect(page.getByTestId('home-screen')).toBeVisible();
+    // The phone home, or the control room on a computer.
+    await expect(page.getByTestId(/^(home-screen|control-room)$/)).toBeVisible();
   });
 });

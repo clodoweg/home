@@ -24,7 +24,7 @@ const HOUR_MARKS = ['0 h', '6 h', '12 h', '18 h', '24 h'];
 const dayPercent = (time: number, dayStart: number) => ((time - dayStart) / DAY_MS) * 100;
 
 /** Today's meals as dots on a 0 h – 24 h line, with the current time. */
-const TodayStrip = ({ meals, now }: { meals: number[]; now: number }) => {
+export const TodayStrip = ({ meals, now }: { meals: number[]; now: number }) => {
   const dayStart = new Date(now).setHours(0, 0, 0, 0);
   return (
     <Surface title="Aujourd’hui" data-testid="cat-today">
@@ -87,7 +87,7 @@ const WeekBars = ({ lastWeek, now }: { lastWeek: number[]; now: number }) => (
 );
 
 /** The fountain's water level, today's visits and filter life. */
-const FountainBlock = ({
+export const FountainBlock = ({
   petkit,
   fountain,
   now,

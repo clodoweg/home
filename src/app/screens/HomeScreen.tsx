@@ -183,7 +183,13 @@ const TempCard = ({
 };
 
 /** Indoor temperatures, then outdoors (the house's sensor, else the weather service). */
-export const TemperaturesSection = ({ showWeather }: { showWeather: boolean }) => {
+export const TemperaturesSection = ({
+  showWeather,
+  className,
+}: {
+  showWeather: boolean;
+  className?: string;
+}) => {
   const { indoor, outdoor } = useHouseTemperatures();
   const { data } = useHAData();
   const weather = showWeather ? data?.weather[0] : undefined;
@@ -192,8 +198,8 @@ export const TemperaturesSection = ({ showWeather }: { showWeather: boolean }) =
   const outdoorTemp = outdoor?.temp ?? (Number.isFinite(weatherTemp) ? weatherTemp : null);
   if (indoor.length === 0 && outdoorTemp === null) return null;
   return (
-    <Section title="Températures" data-testid="home-temperatures">
-      <div className="grid grid-cols-2 gap-1.5">
+    <Section title="Températures" data-testid="home-temperatures" className={className}>
+      <div className="grid grid-cols-2 gap-1.5 xl:grid-cols-4">
         {indoor.map((row) => (
           <TempCard
             key={row.tempId}

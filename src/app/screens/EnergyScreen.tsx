@@ -30,7 +30,7 @@ const SUPPLIES: readonly { value: Supply; label: string }[] = [
   { value: 'water', label: 'Eau' },
 ];
 
-const formatNumber = (value: number, decimals: number) =>
+export const formatNumber = (value: number, decimals: number) =>
   value.toLocaleString('fr-FR', {
     minimumFractionDigits: decimals,
     maximumFractionDigits: decimals,
@@ -39,17 +39,20 @@ const formatNumber = (value: number, decimals: number) =>
 const formatDay = (date: string, pattern: string) =>
   format(parseISO(date.slice(0, 10)), pattern, { locale: fr });
 
-/** « 3 % de moins que mardi », « stable » within ±2 %, nothing when unknown. */
-function changeText(change: number | null, against: string): string | null {
+/**
+ * A change in words: « 3 % de moins que la veille », « stable » within ±2 %.
+ *
+ * @param change - Change in %, or null when unknown.
+ * @param against - What the value is compared with.
+ * @returns The words, or null when unknown.
+ */
+export function changeText(change: number | null, against: string): string | null {
   if (change === null) return null;
   if (Math.abs(change) <= 2) return `stable par rapport à ${against}`;
   return `${formatNumber(Math.abs(change), 0)} % de ${change > 0 ? 'plus' : 'moins'} que ${against}`;
 }
 
-interface SupplyPanelProps {
-  isLoading: boolean;
-  summary: EnergySummary | null;
-  month: SupplyMonth | null;
+interface SupplyPanelProps extends SupplyFigures {
   unit: string;
   decimals: number;
 }
@@ -133,7 +136,19 @@ const SupplyPanel = ({ isLoading, summary, month, unit, decimals }: SupplyPanelP
   );
 };
 
-const ElectricityPanel = () => {
+/** Figures of one supply for the energy screen and the control room. */
+export interface SupplyFigures {
+  isLoading: boolean;
+  summary: EnergySummary | null;
+  month: SupplyMonth | null;
+}
+
+/**
+ * Electricity (Enedis): week, last day and 30 days, in kWh.
+ *
+ * @returns The figures.
+ */
+export function useElectricitySupply(): SupplyFigures {
   const { data, isLoading } = useEnedisData();
   const { weekStats, headerStats } = useElectricityStats(data || null);
   const summary = useMemo(
@@ -158,24 +173,30 @@ const ElectricityPanel = () => {
       ),
     [data],
   );
-  return (
-    <SupplyPanel isLoading={isLoading} summary={summary} month={month} unit="kWh" decimals={1} />
-  );
-};
+  return { isLoading, summary, month };
+}
 
-const GasPanel = () => {
+/**
+ * Gas (GRDF): week, last day and 30 days, in kWh, estimates left out.
+ *
+ * @returns The figures.
+ */
+export function useGasSupply(): SupplyFigures {
   const { isLoading, dailyData, weekStats, dayTrend } = useGasWidgetData();
   const summary = useMemo(
     () => weekStats && summarizeEnergy(weekStats.days, weekStats.comparisonDays, dayTrend),
     [weekStats, dayTrend],
   );
   const month = useMemo(() => supplyMonth(dailyData, (day) => gasPrice(day).price), [dailyData]);
-  return (
-    <SupplyPanel isLoading={isLoading} summary={summary} month={month} unit="kWh" decimals={1} />
-  );
-};
+  return { isLoading, summary, month };
+}
 
-const WaterPanel = () => {
+/**
+ * Water (Suez): week, last day and 30 days, in litres.
+ *
+ * @returns The figures.
+ */
+export function useWaterSupply(): SupplyFigures {
   const { isLoading, dailyData, price, weekStats, dayTrend } = useWaterWidgetData();
   const summary = useMemo(
     () => weekStats && summarizeEnergy(weekStats.days, weekStats.comparisonDays, dayTrend),
@@ -183,10 +204,12 @@ const WaterPanel = () => {
   );
   // Suez's price is per m³, the days are in litres.
   const month = useMemo(() => supplyMonth(dailyData, () => price / 1000), [dailyData, price]);
-  return (
-    <SupplyPanel isLoading={isLoading} summary={summary} month={month} unit="L" decimals={0} />
-  );
-};
+  return { isLoading, summary, month };
+}
+
+const ElectricityPanel = () => <SupplyPanel {...useElectricitySupply()} unit="kWh" decimals={1} />;
+const GasPanel = () => <SupplyPanel {...useGasSupply()} unit="kWh" decimals={1} />;
+const WaterPanel = () => <SupplyPanel {...useWaterSupply()} unit="L" decimals={0} />;
 
 const PANELS: Record<Supply, () => React.ReactNode> = {
   electricity: ElectricityPanel,

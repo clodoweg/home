@@ -80,7 +80,7 @@ const TemperatureBlock = ({ row, name }: { row: TemperatureSensorRow; name: stri
 };
 
 /** The room's air conditioner: set temperature and mode. */
-const ClimateBlock = ({ entity }: { entity: HAState }) => {
+export const ClimateBlock = ({ entity }: { entity: HAState }) => {
   const { performAction } = useHAState();
   const attributes = entity.attributes;
   const unavailable = entity.state === 'unavailable' || entity.state === 'unknown';

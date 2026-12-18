@@ -47,7 +47,7 @@ const STEP_TEXT: Record<number, string> = {
 const DETECTION_DAYS = 7;
 
 /** The alarm: its mode in big, the three modes, and today's changes when history is allowed. */
-const AlarmBlock = () => {
+export const AlarmBlock = () => {
   const { canAccessHistory } = useUserProfile();
   const { alarm, mode, setMode } = useAlarmControl();
   const { data: steps } = useAlarmHistory(alarm?.entity_id ?? '', canAccessHistory && !!alarm);
@@ -101,7 +101,7 @@ function changesOf(steps: AlarmStep[]): AlarmStep[] {
 }
 
 /** Each camera's last known picture, and a photo on request (never on load). */
-const CamerasSection = () => {
+export const CamerasSection = () => {
   const { cameras, taking, takePhoto } = useCameras(true);
   if (cameras.length === 0) return null;
   return (

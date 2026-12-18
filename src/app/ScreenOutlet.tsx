@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import type { Route, Screen } from './routes';
 import { PendingScreen } from './screens/PendingScreen';
 import { CatScreen } from './screens/CatScreen';
+import { ControlRoom } from './screens/ControlRoom';
 import { DevicesScreen } from './screens/DevicesScreen';
 import { EnergyScreen } from './screens/EnergyScreen';
 import { HomeScreen } from './screens/HomeScreen';
@@ -16,6 +17,7 @@ import { SettingsScreen } from './screens/SettingsScreen';
 // Static for the same reason; its recharts charts are loaded on first display (LazyHistoryCharts).
 import { HistoryScreen } from './screens/history/HistoryScreen';
 import { useHAData } from '../hooks/useHAData';
+import { useResponsive } from '../hooks/useResponsive';
 import { useUserProfile } from '../context/UserContext';
 
 const TITLES: Record<Screen, string> = {
@@ -44,6 +46,16 @@ const History = ({ visibleWidgets }: { visibleWidgets: ReadonlySet<string> }) =>
   );
 };
 
+/** On a computer (≥ 1280 px, the `xl` breakpoint) the home is the control room. */
+const CONTROL_ROOM_MIN_WIDTH = 1280;
+
+const Home = ({ visibleWidgets }: { visibleWidgets: ReadonlySet<string> }) =>
+  useResponsive().width >= CONTROL_ROOM_MIN_WIDTH ? (
+    <ControlRoom visibleWidgets={visibleWidgets} />
+  ) : (
+    <HomeScreen visibleWidgets={visibleWidgets} />
+  );
+
 /**
  * Renders the screen of a route.
  *
@@ -59,7 +71,7 @@ export const ScreenOutlet = ({
 }): ReactNode => {
   switch (route.screen) {
     case 'maison':
-      return <HomeScreen visibleWidgets={visibleWidgets} />;
+      return <Home visibleWidgets={visibleWidgets} />;
     case 'piece':
       return <RoomScreen slug={route.param ?? ''} visibleWidgets={visibleWidgets} />;
     case 'chat':
