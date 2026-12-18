@@ -250,5 +250,5 @@ export function useGasWidgetData() {
     () => computeDayTrend(dailyData.filter((d) => !d.isEstimate)),
     [dailyData],
   );
-  return { data, isLoading, dayTrend, ...stats };
+  return { data, isLoading, dailyData, dayTrend, ...stats };
 }
