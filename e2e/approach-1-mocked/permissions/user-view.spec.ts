@@ -14,12 +14,33 @@ test.describe('Standard User Permissions', () => {
     await mockAllApis(page, { userProfile: USER_PROFILE, haStates: ALL_HA_STATES });
   });
 
-  test("l'alarme sans les caméras", async ({ page }) => {
+  test("l'alarme en lecture seule, sans les caméras (le back refuse sans alarm_control)", async ({
+    page,
+  }) => {
     await page.goto('/#securite');
     await waitForDashboardReady(page);
 
     await expect(page.getByTestId('security-alarm')).toBeVisible();
+    await expect(page.getByRole('group', { name: 'Mode de l’alarme' })).toHaveCount(0);
     await expect(page.getByTestId('security-cameras')).toHaveCount(0);
+
+    // Maison (téléphone) ou salle de contrôle (ordinateur) : l'alarme se lit, sans commande.
+    await page.goto('/');
+    await expect(
+      page.getByTestId('home-alarm').or(page.getByTestId('security-alarm')),
+    ).toBeVisible();
+    await expect(page.locator('button[data-testid="home-alarm"]')).toHaveCount(0);
+    await expect(page.getByRole('group', { name: 'Mode de l’alarme' })).toHaveCount(0);
+  });
+
+  test('avec alarm_control, la famille change le mode', async ({ page }) => {
+    const profile = { ...USER_PROFILE, permissions: ['remote', 'alarm_control'] };
+    await bypassClerkAuth(page, profile);
+    await mockAllApis(page, { userProfile: profile, haStates: ALL_HA_STATES });
+    await page.goto('/#securite');
+    await waitForDashboardReady(page);
+
+    await expect(page.getByRole('group', { name: 'Mode de l’alarme' })).toBeVisible();
   });
 
   test("ni Énergie, ni Historique, ni Alertes, même par l'URL", async ({ page }) => {

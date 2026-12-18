@@ -6,6 +6,12 @@ import { homeHeadline } from './home-status';
 const living = { name: 'Salon', temperature: 20.4 };
 
 describe('homeHeadline', () => {
+  it('says first that the alarm went off', () => {
+    expect(homeHeadline({ armed: true, triggered: true, roomsOn: 3, living })).toBe(
+      'Alarme déclenchée !',
+    );
+  });
+
   it('says the house is protected when the alarm is on', () => {
     expect(homeHeadline({ armed: true, roomsOn: 3, living })).toBe('Maison protégée.');
   });

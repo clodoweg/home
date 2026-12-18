@@ -1,6 +1,7 @@
 /** ScreenOutlet — The screen a route names. */
 import type { ReactNode } from 'react';
 
+import { BlockBoundary } from '../components/kit/BlockBoundary';
 import type { Route } from './routes';
 import { CatScreen } from './screens/CatScreen';
 import { ControlRoom } from './screens/ControlRoom';
@@ -44,12 +45,22 @@ const Home = ({ visibleWidgets }: { visibleWidgets: ReadonlySet<string> }) =>
   );
 
 /**
- * Renders the screen of a route.
+ * Renders the screen of a route, behind a boundary so a crash keeps the navigation (retried on
+ * the next route).
  *
  * @param props - The route and the widgets the user may see.
  * @returns The screen.
  */
-export const ScreenOutlet = ({
+export const ScreenOutlet = (props: {
+  route: Route;
+  visibleWidgets: ReadonlySet<string>;
+}): ReactNode => (
+  <BlockBoundary key={`${props.route.screen}/${props.route.param ?? ''}`} name="Cet écran">
+    <RouteScreen {...props} />
+  </BlockBoundary>
+);
+
+const RouteScreen = ({
   route,
   visibleWidgets,
 }: {

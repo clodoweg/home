@@ -5,6 +5,7 @@
 import { format } from 'date-fns';
 import { ShieldCheck } from 'lucide-react';
 
+import { BlockBoundary } from '../../components/kit/BlockBoundary';
 import { RoomGauge } from '../../components/kit/RoomGauge';
 import { Section } from '../../components/kit/Surface';
 import { Skeleton } from '../../components/ui/Skeleton';
@@ -14,6 +15,7 @@ import { useHouseTemperatures } from '../../hooks/useHouseTemperatures';
 import { useRoomLights } from '../../hooks/useRoomLights';
 import { useWeatherForecast } from '../../hooks/useWeatherForecast';
 import { useCatFeed } from '../../hooks/petkit/useCatFeed';
+import type { AlarmStatus } from '../../lib/alarm-modes';
 import { homeHeadline } from '../../lib/home-status';
 import { translateCondition } from '../../lib/labels';
 import { roomSlug } from '../../lib/rooms';
@@ -25,36 +27,76 @@ import { routeHref } from '../routes';
 const formatDegrees = (value: number, decimals = 1) =>
   `${value.toLocaleString('fr-FR', { maximumFractionDigits: decimals })}°`;
 
-/** Big alarm button: one tap turns it on (away) or off. */
+/** Words of the home alarm card for each case. */
+function alarmCardText(
+  armed: boolean,
+  status: AlarmStatus,
+  canControl: boolean,
+): { title: string; hint: string } {
+  if (status === 'unavailable') {
+    return { title: 'Alarme indisponible', hint: 'Home Assistant ne la joint plus' };
+  }
+  const title =
+    status === 'triggered' ? 'Alarme déclenchée' : armed ? 'Alarme mise' : 'Alarme coupée';
+  if (!canControl) return { title, hint: 'Réglée par un compte autorisé' };
+  return { title, hint: armed ? 'Appuyer pour couper' : 'Appuyer pour mettre' };
+}
+
+/**
+ * Big alarm button: one tap turns it on (away) or off. Read-only (no button) when the user has no
+ * alarm right or the panel is out of reach; red while it is going off.
+ */
 const AlarmButton = () => {
-  const { alarm, mode, setMode } = useAlarmControl();
+  const { alarm, mode, status, canControl, setMode } = useAlarmControl();
   if (!alarm) return null;
   const armed = mode !== 'off';
+  const { title, hint } = alarmCardText(armed, status, canControl);
+  const className = cn(
+    'flex min-h-[132px] flex-col justify-between rounded-block p-4 text-left',
+    status === 'triggered'
+      ? 'bg-danger text-surface'
+      : armed && status === 'normal'
+        ? 'bg-ink text-surface'
+        : 'bg-surface text-ink',
+  );
+  const content = (
+    <>
+      <ShieldCheck size={26} aria-hidden="true" />
+      <span className="flex flex-col gap-0.5">
+        <span className="text-xl font-bold">{title}</span>
+        <span className="text-[13px] opacity-80">{hint}</span>
+      </span>
+    </>
+  );
+  if (!canControl) {
+    return (
+      <div data-testid="home-alarm" data-status={status} className={className}>
+        {content}
+      </div>
+    );
+  }
   return (
     <button
       type="button"
       data-testid="home-alarm"
+      data-status={status}
       aria-pressed={armed}
       onClick={() => setMode(armed ? 'off' : 'away')}
-      className={cn(
-        'flex min-h-[132px] flex-col justify-between rounded-block p-4 text-left',
-        armed ? 'bg-ink text-surface' : 'bg-surface text-ink',
-      )}
+      className={className}
     >
-      <ShieldCheck size={26} aria-hidden="true" />
-      <span className="flex flex-col gap-0.5">
-        <span className="text-xl font-bold">{armed ? 'Alarme mise' : 'Alarme coupée'}</span>
-        <span className="text-[13px] opacity-80">
-          {armed ? 'Appuyer pour couper' : 'Appuyer pour mettre'}
-        </span>
-      </span>
+      {content}
     </button>
   );
 };
 
-/** The cat's card: link to its screen, and the one-tap ration. */
-export const FeedCard = () => {
-  const { loading, feeder, justFed, isFeeding, handleFeed, lastMeal } = useCatFeed();
+/**
+ * The cat's card: link to its screen, and the one-tap ration.
+ *
+ * @param props - The cat's feed state, shared with a neighbour block so a ration shows on both.
+ * @returns The card.
+ */
+export const FeedCardView = ({ feed }: { feed: ReturnType<typeof useCatFeed> }) => {
+  const { loading, feeder, justFed, isFeeding, handleFeed, lastMeal } = feed;
   if (loading) {
     return (
       <Skeleton
@@ -98,6 +140,8 @@ export const FeedCard = () => {
     </div>
   );
 };
+
+const FeedCard = () => <FeedCardView feed={useCatFeed()} />;
 
 /** Rooms of lights as gauges, with « Tout éteindre » for the rooms shown. */
 export const LightsSection = ({ className }: { className?: string }) => {
@@ -225,12 +269,13 @@ export const TemperaturesSection = ({
  */
 export const HomeScreen = ({ visibleWidgets }: { visibleWidgets: ReadonlySet<string> }) => {
   const { rooms } = useRoomLights();
-  const { mode } = useAlarmControl();
+  const { mode, status } = useAlarmControl();
   const { living } = useHouseTemperatures();
   const showAlarm = visibleWidgets.has('alarm');
   const showFeed = visibleWidgets.has('feeder');
   const headline = homeHeadline({
-    armed: showAlarm && mode !== 'off',
+    armed: showAlarm && mode !== 'off' && status === 'normal',
+    triggered: showAlarm && status === 'triggered',
     roomsOn: visibleWidgets.has('lights') ? rooms.filter((room) => room.on).length : 0,
     living:
       visibleWidgets.has('temperature') && living
@@ -246,13 +291,27 @@ export const HomeScreen = ({ visibleWidgets }: { visibleWidgets: ReadonlySet<str
       </h1>
       {(showAlarm || showFeed) && (
         <div className="grid grid-cols-2 gap-2.5 [&>*:only-child]:col-span-2">
-          {showAlarm && <AlarmButton />}
-          {showFeed && <FeedCard />}
+          {showAlarm && (
+            <BlockBoundary name="Alarme">
+              <AlarmButton />
+            </BlockBoundary>
+          )}
+          {showFeed && (
+            <BlockBoundary name="Le chat">
+              <FeedCard />
+            </BlockBoundary>
+          )}
         </div>
       )}
-      {visibleWidgets.has('lights') && <LightsSection />}
+      {visibleWidgets.has('lights') && (
+        <BlockBoundary name="Lumières">
+          <LightsSection />
+        </BlockBoundary>
+      )}
       {visibleWidgets.has('temperature') && (
-        <TemperaturesSection showWeather={visibleWidgets.has('weather')} />
+        <BlockBoundary name="Températures">
+          <TemperaturesSection showWeather={visibleWidgets.has('weather')} />
+        </BlockBoundary>
       )}
     </div>
   );

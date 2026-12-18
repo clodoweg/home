@@ -17,7 +17,7 @@ import { useAlarmControl } from '../../hooks/useAlarmControl';
 import { useAlarmHistory, type AlarmStep } from '../../hooks/useAlarmHistory';
 import { useCameras } from '../../hooks/useCameras';
 import { useNow } from '../../hooks/useNow';
-import type { AlarmMode } from '../../lib/alarm-modes';
+import type { AlarmMode, AlarmStatus } from '../../lib/alarm-modes';
 import { cameraImageUrl } from '../../lib/arlo';
 import { dayKey, type Period } from '../../lib/history/period';
 import { usageDays } from '../../lib/history/series';
@@ -35,6 +35,11 @@ const MODE_TEXT: Record<AlarmMode, { title: string; hint: string }> = {
   off: { title: 'Coupée', hint: 'Personne ne surveille la maison.' },
 };
 
+const STATUS_TEXT: Record<Exclude<AlarmStatus, 'normal'>, { title: string; hint: string }> = {
+  triggered: { title: 'Déclenchée', hint: 'Un détecteur a réagi. Coupez-la si c’est une erreur.' },
+  unavailable: { title: 'Indisponible', hint: 'Home Assistant ne joint plus l’alarme.' },
+};
+
 /** Words for a level of `useAlarmHistory`. */
 const STEP_TEXT: Record<number, string> = {
   3: 'Alarme déclenchée',
@@ -46,39 +51,50 @@ const STEP_TEXT: Record<number, string> = {
 
 const DETECTION_DAYS = 7;
 
-/** The alarm: its mode in big, the three modes, and today's changes when history is allowed. */
+/**
+ * The alarm: its mode (or alert) in big, the three modes when the user may change them, and
+ * today's changes when history is allowed.
+ */
 export const AlarmBlock = () => {
   const { canAccessHistory } = useUserProfile();
-  const { alarm, mode, setMode } = useAlarmControl();
+  const { alarm, mode, status, canControl, setMode } = useAlarmControl();
   const { data: steps } = useAlarmHistory(alarm?.entity_id ?? '', canAccessHistory && !!alarm);
   const changes = useMemo(() => changesOf(steps ?? []).reverse(), [steps]);
   if (!alarm) return null;
-  const armed = mode !== 'off';
+  const armed = mode !== 'off' && status === 'normal';
+  const text = status === 'normal' ? MODE_TEXT[mode] : STATUS_TEXT[status];
   return (
     <section
       data-testid="security-alarm"
+      data-status={status}
       className={cn(
         'flex flex-col gap-4 rounded-block p-5',
-        armed ? 'bg-ink text-surface' : 'bg-surface text-ink',
+        status === 'triggered'
+          ? 'bg-danger text-surface'
+          : armed
+            ? 'bg-ink text-surface'
+            : 'bg-surface text-ink',
       )}
     >
       <div>
         <h2 className="text-[13px] opacity-70">Alarme</h2>
-        <p className="text-[26px] font-extrabold tracking-[-0.02em]">{MODE_TEXT[mode].title}</p>
-        <p className="text-sm opacity-80">{MODE_TEXT[mode].hint}</p>
+        <p className="text-[26px] font-extrabold tracking-[-0.02em]">{text.title}</p>
+        <p className="text-sm opacity-80">{text.hint}</p>
       </div>
-      <Segmented
-        label="Mode de l’alarme"
-        options={MODES}
-        value={mode}
-        onChange={setMode}
-        // On the inverted (armed) card the pills invert too: surface pill, ink text.
-        className={
-          armed
-            ? 'bg-surface/15 [&_[aria-pressed=false]]:text-surface [&_[aria-pressed=true]]:bg-surface [&_[aria-pressed=true]]:text-ink'
-            : undefined
-        }
-      />
+      {canControl && (
+        <Segmented
+          label="Mode de l’alarme"
+          options={MODES}
+          value={mode}
+          onChange={setMode}
+          // On the inverted (armed) card the pills invert too: surface pill, ink text.
+          className={
+            armed || status === 'triggered'
+              ? 'bg-surface/15 [&_[aria-pressed=false]]:text-surface [&_[aria-pressed=true]]:bg-surface [&_[aria-pressed=true]]:text-ink'
+              : undefined
+          }
+        />
+      )}
       {changes.length > 0 && (
         <ul data-testid="security-journal" className="flex flex-col gap-1 text-sm">
           {changes.slice(0, 4).map((step) => (

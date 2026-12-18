@@ -84,7 +84,8 @@ export const ClimateBlock = ({ entity }: { entity: HAState }) => {
   const { performAction } = useHAState();
   const attributes = entity.attributes;
   const unavailable = entity.state === 'unavailable' || entity.state === 'unknown';
-  const target = Number(attributes.temperature ?? attributes.target_temperature ?? 20);
+  // No made-up default: without a known setpoint a tap would send an arbitrary temperature.
+  const target = Number(attributes.temperature ?? attributes.target_temperature);
   const modes: string[] = Array.isArray(attributes.hvac_modes) ? attributes.hvac_modes : [];
   const current = Number(attributes.current_temperature);
 
@@ -104,25 +105,27 @@ export const ClimateBlock = ({ entity }: { entity: HAState }) => {
     >
       {!unavailable && (
         <>
-          <div className="flex justify-center">
-            <Stepper
-              value={target}
-              step={Number(attributes.target_temp_step ?? 0.5)}
-              min={Number(attributes.min_temp ?? 16)}
-              max={Number(attributes.max_temp ?? 30)}
-              format={formatDegrees}
-              label="Consigne"
-              onChange={(temperature) =>
-                void performAction(
-                  entity,
-                  'climate',
-                  'set_temperature',
-                  { temperature },
-                  entity.state,
-                )
-              }
-            />
-          </div>
+          {Number.isFinite(target) && (
+            <div className="flex justify-center">
+              <Stepper
+                value={target}
+                step={Number(attributes.target_temp_step ?? 0.5)}
+                min={Number(attributes.min_temp ?? 16)}
+                max={Number(attributes.max_temp ?? 30)}
+                format={formatDegrees}
+                label="Consigne"
+                onChange={(temperature) =>
+                  void performAction(
+                    entity,
+                    'climate',
+                    'set_temperature',
+                    { temperature },
+                    entity.state,
+                  )
+                }
+              />
+            </div>
+          )}
           {modes.length > 0 && (
             <Segmented
               label="Mode"

@@ -1,7 +1,7 @@
 /** alarm-modes tests — the three alarm modes read from Home Assistant states, and the service of each. */
 import { describe, expect, it } from 'vitest';
 
-import { alarmModeOf, serviceForMode, stateForMode } from './alarm-modes';
+import { alarmModeOf, alarmStatusOf, serviceForMode, stateForMode } from './alarm-modes';
 
 describe('alarmModeOf', () => {
   it.each([
@@ -16,6 +16,19 @@ describe('alarmModeOf', () => {
     ['quelque-chose', 'off'],
   ])('reads %s as %s', (state, mode) => {
     expect(alarmModeOf(state)).toBe(mode);
+  });
+});
+
+describe('alarmStatusOf', () => {
+  it.each([
+    ['triggered', 'triggered'],
+    ['pending', 'triggered'],
+    ['unavailable', 'unavailable'],
+    ['unknown', 'unavailable'],
+    ['armed_away', 'normal'],
+    ['disarmed', 'normal'],
+  ])('reads %s as %s', (state, status) => {
+    expect(alarmStatusOf(state)).toBe(status);
   });
 });
 

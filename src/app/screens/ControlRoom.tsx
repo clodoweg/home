@@ -12,6 +12,7 @@ import { Switch } from '../../components/kit/Switch';
 import { useUserProfile } from '../../context/UserContext';
 import { useCatFeed } from '../../hooks/petkit/useCatFeed';
 import { useAlertNotifications } from '../../hooks/useAlertNotifications';
+import { BlockBoundary } from '../../components/kit/BlockBoundary';
 import { useAlarmControl } from '../../hooks/useAlarmControl';
 import { useDevices } from '../../hooks/useDevices';
 import { useElectricityStats } from '../../hooks/useElectricityStats';
@@ -36,7 +37,7 @@ import {
   useWaterSupply,
   type SupplyFigures,
 } from './EnergyScreen';
-import { FeedCard, LightsSection, TemperaturesSection } from './HomeScreen';
+import { FeedCardView, LightsSection, TemperaturesSection } from './HomeScreen';
 import { ClimateBlock } from './RoomScreen';
 import { AlarmBlock, CamerasSection } from './SecurityScreen';
 
@@ -212,10 +213,12 @@ const DevicesBlock = ({ visibleWidgets }: { visibleWidgets: ReadonlySet<string> 
 /** The ration, today's meals and the fountain. */
 const CatBlock = ({ visibleWidgets }: { visibleWidgets: ReadonlySet<string> }) => {
   const now = useNow();
-  const { petkit, feeder, fountain, todayMeals, hasRecords } = useCatFeed();
+  // One feed state for the card and the strip, so a ration given here shows on both at once.
+  const feed = useCatFeed();
+  const { petkit, feeder, fountain, todayMeals, hasRecords } = feed;
   return (
     <div data-testid="control-cat" className="flex flex-col gap-4">
-      {visibleWidgets.has('feeder') && <FeedCard />}
+      {visibleWidgets.has('feeder') && <FeedCardView feed={feed} />}
       {visibleWidgets.has('feeder') && feeder && hasRecords && (
         <TodayStrip meals={todayMeals} now={now} />
       )}
@@ -282,11 +285,12 @@ const AlertsBlock = () => {
 export const ControlRoom = ({ visibleWidgets }: { visibleWidgets: ReadonlySet<string> }) => {
   const { isAdmin } = useUserProfile();
   const { rooms } = useRoomLights();
-  const { mode } = useAlarmControl();
+  const { mode, status } = useAlarmControl();
   const { living } = useHouseTemperatures();
   const has = (id: string) => visibleWidgets.has(id);
   const headline = homeHeadline({
-    armed: has('alarm') && mode !== 'off',
+    armed: has('alarm') && mode !== 'off' && status === 'normal',
+    triggered: has('alarm') && status === 'triggered',
     roomsOn: has('lights') ? rooms.filter((room) => room.on).length : 0,
     living: has('temperature') && living ? { name: living.area, temperature: living.temp } : null,
   });
@@ -302,26 +306,66 @@ export const ControlRoom = ({ visibleWidgets }: { visibleWidgets: ReadonlySet<st
       {/* Two stacked columns, so a missing block never leaves a hole. */}
       <div className="grid grid-cols-3 items-start gap-4">
         <div className="col-span-2 flex flex-col gap-4">
-          {has('lights') && <LightsSection />}
-          {has('temperature') && <TemperaturesSection showWeather={has('weather')} />}
-          {has('arlo') && <CamerasSection />}
+          {has('lights') && (
+            <BlockBoundary name="Lumières">
+              <LightsSection />
+            </BlockBoundary>
+          )}
+          {has('temperature') && (
+            <BlockBoundary name="Températures">
+              <TemperaturesSection showWeather={has('weather')} />
+            </BlockBoundary>
+          )}
+          {has('arlo') && (
+            <BlockBoundary name="Caméras">
+              <CamerasSection />
+            </BlockBoundary>
+          )}
           {(devices || has('electricity')) && (
             <div className="grid grid-cols-2 items-start gap-4">
-              {devices && <DevicesBlock visibleWidgets={visibleWidgets} />}
-              {has('electricity') && <YearBlock />}
+              {devices && (
+                <BlockBoundary name="Appareils">
+                  <DevicesBlock visibleWidgets={visibleWidgets} />
+                </BlockBoundary>
+              )}
+              {has('electricity') && (
+                <BlockBoundary name="12 mois">
+                  <YearBlock />
+                </BlockBoundary>
+              )}
             </div>
           )}
         </div>
         <div className="flex flex-col gap-4">
           {(has('alarm') || has('climate')) && (
             <div data-testid="control-alarm" className="flex flex-col gap-4">
-              {has('alarm') && <AlarmBlock />}
-              {has('climate') && <LivingClimate />}
+              {has('alarm') && (
+                <BlockBoundary name="Alarme">
+                  <AlarmBlock />
+                </BlockBoundary>
+              )}
+              {has('climate') && (
+                <BlockBoundary name="Climatisation">
+                  <LivingClimate />
+                </BlockBoundary>
+              )}
             </div>
           )}
-          {energy && <EnergyBlock visibleWidgets={visibleWidgets} />}
-          {(has('feeder') || has('fountain')) && <CatBlock visibleWidgets={visibleWidgets} />}
-          {isAdmin && <AlertsBlock />}
+          {energy && (
+            <BlockBoundary name="Énergie">
+              <EnergyBlock visibleWidgets={visibleWidgets} />
+            </BlockBoundary>
+          )}
+          {(has('feeder') || has('fountain')) && (
+            <BlockBoundary name="Le chat">
+              <CatBlock visibleWidgets={visibleWidgets} />
+            </BlockBoundary>
+          )}
+          {isAdmin && (
+            <BlockBoundary name="Alertes">
+              <AlertsBlock />
+            </BlockBoundary>
+          )}
         </div>
       </div>
     </div>

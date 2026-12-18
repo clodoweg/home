@@ -25,6 +25,8 @@ describe('parseRoute', () => {
 
   it('opens a room screen without a room on the home screen', () => {
     expect(parseRoute('#piece')).toEqual({ screen: 'maison' });
+    // A malformed escape (hand-typed link) is kept as typed rather than crashing the app.
+    expect(parseRoute('#piece/50%')).toEqual({ screen: 'piece', param: '50%' });
   });
 
   it('maps the links of the previous app (alerts already sent) to the new screens', () => {

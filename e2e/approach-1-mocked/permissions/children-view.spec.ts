@@ -13,7 +13,9 @@ test.describe('Children Permissions', () => {
     await bypassClerkAuth(page, CHILDREN_PROFILE);
   });
 
-  test('les lumières et le chat, sans caméras ni énergie', async ({ page }) => {
+  test('les lumières et le chat, l’alarme en lecture seule, sans caméras ni énergie', async ({
+    page,
+  }) => {
     await mockAllApis(page, { userProfile: CHILDREN_PROFILE, haStates: ALL_HA_STATES });
     await page.goto('/#chat');
     await waitForDashboardReady(page);
@@ -21,6 +23,8 @@ test.describe('Children Permissions', () => {
     await expect(page.getByTestId('cat-screen')).toBeVisible();
     await expect(navLink(page, 'energie')).toHaveCount(0);
     await page.goto('/#securite');
+    await expect(page.getByTestId('security-alarm')).toBeVisible();
+    await expect(page.getByRole('group', { name: 'Mode de l’alarme' })).toHaveCount(0);
     await expect(page.getByTestId('security-cameras')).toHaveCount(0);
     await page.goto('/#energie');
     await expect(page.getByTestId('energy-screen')).toHaveCount(0);
