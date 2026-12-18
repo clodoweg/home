@@ -16,6 +16,9 @@ test.describe('Écran Sécurité', () => {
     await waitForDashboardReady(page);
 
     const alarm = page.getByTestId('security-alarm');
+    // Its last 24 h stay readable: the band and the list of changes.
+    await expect(alarm.getByRole('img', { name: /Alarme sur 24 heures/ })).toBeVisible();
+    await expect(alarm.getByTestId('security-journal')).toBeVisible();
     await alarm.getByRole('button', { name: 'Nuit' }).click();
 
     await expect(alarm.getByRole('button', { name: 'Nuit' })).toHaveAttribute(
