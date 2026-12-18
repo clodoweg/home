@@ -3,7 +3,7 @@ import { useCallback, useMemo } from 'react';
 
 import { useWidgetPreferences } from '../context/WidgetPreferencesContext';
 import { summarizeHome } from '../lib/home-summary';
-import { roomLevel, roomLights, roomSlug } from '../lib/rooms';
+import { roomLevel, roomLights, roomScenes, roomSlug, type RoomScene } from '../lib/rooms';
 import type { HAState } from '../services/api';
 import { useHAData } from './useHAData';
 import { useLights } from './useLights';
@@ -19,12 +19,14 @@ export interface RoomRow {
   lights: HAState[];
   turnOnIds: string[];
   turnOffIds: string[];
+  /** The room's scenes (Hue), by name. */
+  scenes: RoomScene[];
 }
 
 const EMPTY: HAState[] = [];
 
 /**
- * Rooms of lights with toggle, level and « all off » actions; the actions only reach the rooms
+ * Rooms of lights with toggle, level, scene and « all off » actions; the actions only reach the rooms
  * shown (hidden rooms stay as they are). Brightness is sent as Home Assistant's 0-255.
  *
  * @returns The rooms and their actions.
@@ -34,8 +36,12 @@ export function useRoomLights() {
   const { isRoomHidden, roomOrder, floorOrder } = useWidgetPreferences();
   const all = data?.all ?? EMPTY;
   const lights = data?.lights ?? EMPTY;
+  const scenes = data?.scenes ?? EMPTY;
   const metadata = useMemo(() => data?.metadata ?? {}, [data?.metadata]);
-  const { handleToggleLight, handleSetBrightness } = useLights({ lights, metadata });
+  const { handleToggleLight, handleSetBrightness, handleActivateScene } = useLights({
+    lights,
+    metadata,
+  });
 
   const rooms = useMemo<RoomRow[]>(() => {
     const { roomList } = summarizeHome({
@@ -56,9 +62,10 @@ export function useRoomLights() {
         lights: ofRoom,
         turnOnIds: room.turnOnIds,
         turnOffIds: room.turnOffIds,
+        scenes: roomScenes(scenes, metadata, room.name),
       };
     });
-  }, [all, lights, metadata, isRoomHidden, roomOrder, floorOrder]);
+  }, [all, lights, scenes, metadata, isRoomHidden, roomOrder, floorOrder]);
 
   const toggleRoom = useCallback(
     (room: RoomRow) =>
@@ -78,10 +85,27 @@ export function useRoomLights() {
     [handleToggleLight, handleSetBrightness],
   );
 
+  const activateScene = useCallback(
+    (room: RoomRow, scene: RoomScene) =>
+      handleActivateScene(
+        scene.id,
+        scene.name,
+        room.lights.map((light) => light.entity_id),
+      ),
+    [handleActivateScene],
+  );
+
   const allOff = useCallback(
     () => rooms.flatMap((room) => room.turnOffIds).forEach((id) => handleToggleLight(id)),
     [rooms, handleToggleLight],
   );
 
-  return { rooms, toggleRoom, setRoomLevel, allOff, toggleLight: handleToggleLight };
+  return {
+    rooms,
+    toggleRoom,
+    setRoomLevel,
+    activateScene,
+    allOff,
+    toggleLight: handleToggleLight,
+  };
 }

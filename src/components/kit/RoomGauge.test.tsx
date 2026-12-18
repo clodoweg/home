@@ -1,6 +1,6 @@
 /** RoomGauge tests — a tap toggles the room, a horizontal drag sets its level, small moves stay taps. */
-import { fireEvent, render, screen } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { RoomGauge } from './RoomGauge';
 
@@ -102,5 +102,61 @@ describe('RoomGauge', () => {
       'href',
       '#piece/cuisine',
     );
+  });
+
+  describe('long press', () => {
+    const onLongPress = vi.fn();
+    const renderWithLongPress = () => {
+      render(
+        <RoomGauge
+          name="Chambre"
+          level={0}
+          on={false}
+          dimmable
+          onToggle={onToggle}
+          onLevel={onLevel}
+          onLongPress={onLongPress}
+        />,
+      );
+      return screen.getByRole('button', { name: /Chambre/ });
+    };
+
+    beforeEach(() => {
+      onLongPress.mockClear();
+      vi.useFakeTimers();
+    });
+    afterEach(() => vi.useRealTimers());
+
+    it('asks for the scenes after a held press, without toggling', () => {
+      const gauge = renderWithLongPress();
+      fireEvent.pointerDown(gauge, { clientX: 10, pointerId: 1 });
+      act(() => vi.advanceTimersByTime(500));
+      fireEvent.pointerUp(gauge, { clientX: 10, pointerId: 1 });
+      fireEvent.click(gauge);
+      expect(onLongPress).toHaveBeenCalledOnce();
+      expect(onToggle).not.toHaveBeenCalled();
+    });
+
+    it('stays a tap when released early', () => {
+      const gauge = renderWithLongPress();
+      fireEvent.pointerDown(gauge, { clientX: 10, pointerId: 1 });
+      fireEvent.pointerUp(gauge, { clientX: 10, pointerId: 1 });
+      fireEvent.click(gauge);
+      act(() => vi.advanceTimersByTime(1000));
+      expect(onLongPress).not.toHaveBeenCalled();
+      expect(onToggle).toHaveBeenCalledOnce();
+    });
+
+    it('opens on a right click, and the next tap still toggles', () => {
+      const gauge = renderWithLongPress();
+      fireEvent.pointerDown(gauge, { clientX: 10, pointerId: 1 });
+      fireEvent.contextMenu(gauge);
+      fireEvent.pointerUp(gauge, { clientX: 10, pointerId: 1 });
+      expect(onLongPress).toHaveBeenCalledOnce();
+      fireEvent.pointerDown(gauge, { clientX: 10, pointerId: 1 });
+      fireEvent.pointerUp(gauge, { clientX: 10, pointerId: 1 });
+      fireEvent.click(gauge);
+      expect(onToggle).toHaveBeenCalledOnce();
+    });
   });
 });

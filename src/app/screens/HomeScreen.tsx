@@ -2,11 +2,14 @@
  * HomeScreen — The house at a glance: one sentence, the alarm and the cat's ration, a gauge per
  * room of lights, and the temperatures (outdoors last, with tomorrow's forecast).
  */
+import { Fragment, useState } from 'react';
+
 import { format } from 'date-fns';
 import { ShieldCheck } from 'lucide-react';
 
 import { BlockBoundary } from '../../components/kit/BlockBoundary';
 import { RoomGauge } from '../../components/kit/RoomGauge';
+import { ScenePicker } from '../../components/kit/ScenePicker';
 import { Section } from '../../components/kit/Surface';
 import { Skeleton } from '../../components/ui/Skeleton';
 import { useAlarmControl } from '../../hooks/useAlarmControl';
@@ -145,7 +148,8 @@ const FeedCard = () => <FeedCardView feed={useCatFeed()} />;
 
 /** Rooms of lights as gauges, with « Tout éteindre » for the rooms shown. */
 export const LightsSection = ({ className }: { className?: string }) => {
-  const { rooms, toggleRoom, setRoomLevel, allOff } = useRoomLights();
+  const { rooms, toggleRoom, setRoomLevel, activateScene, allOff } = useRoomLights();
+  const [scenesOf, setScenesOf] = useState<string | null>(null);
   if (rooms.length === 0) return null;
   return (
     <Section
@@ -166,16 +170,29 @@ export const LightsSection = ({ className }: { className?: string }) => {
     >
       <div className="flex flex-col gap-1.5">
         {rooms.map((room) => (
-          <RoomGauge
-            key={room.name}
-            name={room.name}
-            level={room.level}
-            on={room.on}
-            dimmable={room.dimmable}
-            onToggle={() => toggleRoom(room)}
-            onLevel={(level) => setRoomLevel(room, level)}
-            detailHref={routeHref({ screen: 'piece', param: room.slug })}
-          />
+          <Fragment key={room.name}>
+            <RoomGauge
+              name={room.name}
+              level={room.level}
+              on={room.on}
+              dimmable={room.dimmable}
+              onToggle={() => toggleRoom(room)}
+              onLevel={(level) => setRoomLevel(room, level)}
+              detailHref={routeHref({ screen: 'piece', param: room.slug })}
+              onLongPress={room.scenes.length > 0 ? () => setScenesOf(room.name) : undefined}
+            />
+            {scenesOf === room.name && (
+              <ScenePicker
+                data-testid="home-scenes"
+                scenes={room.scenes}
+                onPick={(scene) => {
+                  activateScene(room, scene);
+                  setScenesOf(null);
+                }}
+                onClose={() => setScenesOf(null)}
+              />
+            )}
+          </Fragment>
         ))}
       </div>
     </Section>

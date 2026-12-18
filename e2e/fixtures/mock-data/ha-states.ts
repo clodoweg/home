@@ -401,6 +401,18 @@ const BAMBU_LAB_STATES: MockHAState[] = [
   },
 ];
 
+// ── Hue scenes of the bedroom (not in ALL_HA_STATES: opt-in per spec) ─────────────
+
+const hueScene = (id: string, name: string): MockHAState => ({
+  entity_id: `scene.chambre_${id}`,
+  state: '2026-02-25T05:00:00Z',
+  attributes: { friendly_name: `Chambre ${name}`, group_name: 'Chambre', group_type: 'room', name },
+  last_changed: '2026-02-25T05:00:00Z',
+  last_updated: '2026-02-25T05:00:00Z',
+});
+
+export const HUE_SCENES: MockHAState[] = [hueScene('nuit', 'Nuit'), hueScene('lecture', 'Lecture')];
+
 // ── Combined ─────────────────────────────────────────────────────────────────────
 
 export const ALL_HA_STATES: MockHAState[] = [

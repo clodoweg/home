@@ -63,3 +63,42 @@ export function roomLights(lights: HAState[], metadata: Metadata, room: string):
   const bulbs = inRoom.filter((light) => metadata[light.entity_id]?.model !== 'Room');
   return bulbs.length > 0 ? bulbs : inRoom;
 }
+
+/** A scene as a room offers it: its entity and its name without the room's. */
+export interface RoomScene {
+  id: string;
+  name: string;
+}
+
+/**
+ * The scenes of a room, by name. Hue names each scene « <pièce> <scène> » in Home Assistant and
+ * gives it the room as `group_name`; the area, when set, also counts.
+ *
+ * @param scenes - Every `scene.*` entity.
+ * @param metadata - Area of each entity.
+ * @param room - Room name.
+ * @returns The room's scenes, sorted by name, without the room's name in front.
+ */
+export function roomScenes(scenes: HAState[], metadata: Metadata, room: string): RoomScene[] {
+  const lower = room.toLowerCase();
+  return scenes
+    .filter((scene) => {
+      const name = String(scene.attributes.friendly_name ?? '').toLowerCase();
+      return (
+        metadata[scene.entity_id]?.area === room ||
+        String(scene.attributes.group_name ?? '').toLowerCase() === lower ||
+        name.startsWith(`${lower} `)
+      );
+    })
+    .map((scene) => {
+      const full = String(scene.attributes.friendly_name ?? scene.entity_id);
+      const ownName =
+        typeof scene.attributes.name === 'string' && scene.attributes.name.trim()
+          ? scene.attributes.name
+          : full.toLowerCase().startsWith(`${lower} `)
+            ? full.slice(room.length)
+            : full;
+      return { id: scene.entity_id, name: ownName.trim() };
+    })
+    .sort((a, b) => a.name.localeCompare(b.name, 'fr'));
+}

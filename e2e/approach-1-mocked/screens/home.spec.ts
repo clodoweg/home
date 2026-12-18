@@ -7,6 +7,7 @@ import { bypassClerkAuth } from '../../fixtures/auth';
 import { ADMIN_PROFILE, CHILDREN_PROFILE } from '../../fixtures/users';
 import { ALL_HA_STATES } from '../../fixtures/mock-data/ha-states';
 import { roomGauge, waitForDashboardReady } from '../../helpers/assertions';
+import { HUE_SCENES } from '../../fixtures/mock-data/ha-states';
 
 // The phone home (Android PWA); a computer gets the control room (control-room.spec.ts).
 test.use({ viewport: { width: 412, height: 915 } });
@@ -38,6 +39,36 @@ test.describe('Écran Maison', () => {
     await expect
       .poll(() => api.actionCalls.find((call) => call.service === 'turn_off'))
       .toMatchObject({ domain: 'light', entity_id: 'light.salon' });
+  });
+
+  test('un appui long sur une pièce propose ses scènes Hue', async ({ page }) => {
+    await bypassClerkAuth(page, ADMIN_PROFILE);
+    const api = await mockAllApis(page, {
+      userProfile: ADMIN_PROFILE,
+      haStates: [...ALL_HA_STATES, ...HUE_SCENES],
+    });
+    await page.goto('/');
+    await waitForDashboardReady(page);
+
+    const gauge = roomGauge(page, 'Chambre');
+    const box = await gauge.boundingBox();
+    if (!box) throw new Error('jauge Chambre introuvable');
+    await page.mouse.move(box.x + 20, box.y + box.height / 2);
+    await page.mouse.down();
+    // Encore appuyé : la liste s'ouvre d'elle-même.
+    const scenes = page.getByTestId('home-scenes');
+    await expect(scenes).toBeVisible();
+    await page.mouse.up();
+
+    await expect(scenes.getByRole('button')).toHaveText(['Lecture', 'Nuit', '×']);
+    // L'appui long n'allume pas la pièce.
+    await expect(gauge).toHaveAttribute('aria-pressed', 'false');
+
+    await scenes.getByRole('button', { name: 'Nuit' }).click();
+    await expect
+      .poll(() => api.actionCalls.find((call) => call.domain === 'scene'))
+      .toMatchObject({ service: 'turn_on', entity_id: 'scene.chambre_nuit' });
+    await expect(scenes).toHaveCount(0);
   });
 
   test("« Tout éteindre » n'éteint pas une pièce masquée", async ({ page }) => {

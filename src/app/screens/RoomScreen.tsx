@@ -5,9 +5,10 @@
 import { useEffect, useMemo } from 'react';
 
 import { BackLink } from '../../components/kit/BackLink';
+import { ScenePicker } from '../../components/kit/ScenePicker';
 import { Segmented } from '../../components/kit/Segmented';
 import { Stepper } from '../../components/kit/Stepper';
-import { Surface } from '../../components/kit/Surface';
+import { Section, Surface } from '../../components/kit/Surface';
 import { useUserProfile } from '../../context/UserContext';
 import { useWidgetPreferences } from '../../context/WidgetPreferencesContext';
 import { ClimateChart, type ClimateSeries } from '../../components/kit/ClimateChart';
@@ -188,7 +189,7 @@ export const RoomScreen = ({
   slug: string;
   visibleWidgets: ReadonlySet<string>;
 }) => {
-  const { rooms, setRoomLevel, toggleLight } = useRoomLights();
+  const { rooms, setRoomLevel, activateScene, toggleLight } = useRoomLights();
   const { indoor, outdoor } = useHouseTemperatures();
   const { data } = useHAData();
   const room = rooms.find((candidate) => candidate.slug === slug);
@@ -293,6 +294,11 @@ export const RoomScreen = ({
             )}
           </div>
         </div>
+      )}
+      {showLights && room.scenes.length > 0 && (
+        <Section title="Scènes" data-testid="room-scenes">
+          <ScenePicker scenes={room.scenes} onPick={(scene) => activateScene(room, scene)} />
+        </Section>
       )}
       {sensor && visibleWidgets.has('temperature') && <TemperatureBlock row={sensor} />}
       {climate && <ClimateBlock entity={climate} />}
