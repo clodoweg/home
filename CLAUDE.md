@@ -232,6 +232,8 @@ Le back, les services, hooks de données, permissions et le cache n'ont pas boug
 - Les quatre gestes fréquents (lumières, températures, alarme, ration du chat) se font depuis
   Maison en un appui, sans confirmation ; un geste fréquent qui demande d'ouvrir un écran est un
   échec. Alarme : un appui = absence (`alarm_arm_away`) ou coupée ; la Nuit est sur Sécurité.
+- Scènes Hue d'une pièce (`roomScenes`, `lib/rooms.ts` : groupe Hue, pièce HA ou nom « <pièce>
+  <scène> ») : appui long (ou clic droit) sur sa jauge de Maison, et bloc « Scènes » de son écran.
 - Sur ordinateur (≥ 1280 px), **toutes les informations sur une seule page** (`ControlRoom`), avec
   les mêmes blocs que le mobile ; un bloc sans droit ou masqué disparaît.
   Elle montre aussi ce que le téléphone garde sur ses écrans : 30 jours par compteur, courbes 24 h

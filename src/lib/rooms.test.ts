@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { makeHAState } from '../test/hooks/ha-fixtures';
-import { roomLevel, roomLights, roomSlug } from './rooms';
+import { roomLevel, roomLights, roomScenes, roomSlug } from './rooms';
 
 const dimmable = (id: string, state: string, brightness?: number) =>
   makeHAState(id, state, {
@@ -68,6 +68,31 @@ describe('roomLights', () => {
     expect(roomLights(lights, metadata, 'Salon').map((l) => l.entity_id)).toEqual(['light.lampe']);
     expect(roomLights(lights, metadata, 'Bureau').map((l) => l.entity_id)).toEqual([
       'light.bureau',
+    ]);
+  });
+});
+
+describe('roomScenes', () => {
+  const scene = (id: string, attributes: Record<string, unknown>) =>
+    makeHAState(id, '2026-12-18T10:00:00Z', attributes);
+
+  it('finds a room scene by Hue group, area or name prefix, named without the room', () => {
+    const scenes = [
+      scene('scene.chambre_nuit', {
+        friendly_name: 'Chambre Nuit',
+        group_name: 'Chambre',
+        name: 'Nuit',
+      }),
+      scene('scene.chambre_lecture', { friendly_name: 'Chambre Lecture' }),
+      scene('scene.zen', { friendly_name: 'Zen' }),
+      scene('scene.chambres_amis', { friendly_name: 'Chambres amis' }),
+      scene('scene.salon_cinema', { friendly_name: 'Salon Cinéma' }),
+    ];
+    const metadata = { 'scene.zen': { area: 'Chambre', model: '' } };
+    expect(roomScenes(scenes, metadata, 'Chambre')).toEqual([
+      { id: 'scene.chambre_lecture', name: 'Lecture' },
+      { id: 'scene.chambre_nuit', name: 'Nuit' },
+      { id: 'scene.zen', name: 'Zen' },
     ]);
   });
 });

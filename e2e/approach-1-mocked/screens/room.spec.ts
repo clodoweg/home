@@ -5,6 +5,7 @@ import { test, expect } from '@playwright/test';
 import { mockAllApis } from '../../fixtures/api-mocks';
 import { bypassClerkAuth } from '../../fixtures/auth';
 import { ADMIN_PROFILE } from '../../fixtures/users';
+import { ALL_HA_STATES, HUE_SCENES } from '../../fixtures/mock-data/ha-states';
 import { waitForDashboardReady } from '../../helpers/assertions';
 
 test.describe('Écran Pièce', () => {
@@ -33,6 +34,23 @@ test.describe('Écran Pièce', () => {
         entity_id: 'light.salon',
         service_data: { brightness: 224 },
       });
+  });
+
+  test('les scènes Hue de la pièce se choisissent', async ({ page }) => {
+    await bypassClerkAuth(page, ADMIN_PROFILE);
+    const api = await mockAllApis(page, {
+      userProfile: ADMIN_PROFILE,
+      haStates: [...ALL_HA_STATES, ...HUE_SCENES],
+    });
+    await page.goto('/#piece/chambre');
+    await waitForDashboardReady(page);
+
+    const scenes = page.getByTestId('room-scenes');
+    await expect(scenes.getByRole('button')).toHaveText(['Lecture', 'Nuit']);
+    await scenes.getByRole('button', { name: 'Lecture' }).click();
+    await expect
+      .poll(() => api.actionCalls.find((call) => call.domain === 'scene'))
+      .toMatchObject({ service: 'turn_on', entity_id: 'scene.chambre_lecture' });
   });
 
   test('la consigne de la clim se règle par pas', async ({ page }) => {
