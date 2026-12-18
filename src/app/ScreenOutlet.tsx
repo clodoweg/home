@@ -6,6 +6,7 @@ import { PendingScreen } from './screens/PendingScreen';
 import { CatScreen } from './screens/CatScreen';
 import { HomeScreen } from './screens/HomeScreen';
 import { RoomScreen } from './screens/RoomScreen';
+import { SecurityScreen } from './screens/SecurityScreen';
 // Static on purpose: as a lazy chunk it splits UserContext into a shared chunk, where the build no
 // longer drops the simulated auth (caught by check:dist).
 import { AlertsScreen } from '../screens/AlertsScreen';
@@ -69,6 +70,8 @@ export const ScreenOutlet = ({
           showFountain={visibleWidgets.has('fountain')}
         />
       );
+    case 'securite':
+      return <SecurityScreen visibleWidgets={visibleWidgets} />;
     case 'historique':
       return <History visibleWidgets={visibleWidgets} />;
     case 'alertes':

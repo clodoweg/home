@@ -7,6 +7,7 @@ import { fr } from 'date-fns/locale';
 
 import { BackLink } from '../../components/kit/BackLink';
 import { BarStrip } from '../../components/kit/BarStrip';
+import { ScreenTitle } from '../../components/kit/ScreenTitle';
 import { Surface } from '../../components/kit/Surface';
 import { Skeleton } from '../../components/ui/Skeleton';
 import { useNow } from '../../hooks/useNow';
@@ -178,7 +179,7 @@ export const CatScreen = ({
   return (
     <div data-testid="cat-screen" className="flex flex-col gap-4 px-4 pb-6 xl:px-0">
       <BackLink href={routeHref({ screen: 'maison' })} label="Maison" />
-      <h1 className="text-[30px] font-extrabold tracking-[-0.02em]">Le chat</h1>
+      <ScreenTitle>Le chat</ScreenTitle>
       {loading ? (
         <Skeleton
           data-testid="cat-loading"
