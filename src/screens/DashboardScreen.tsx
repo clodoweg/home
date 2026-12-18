@@ -15,7 +15,7 @@ import { WidgetGrid } from '../components/ui/WidgetGrid';
 import { AlertsScreen } from './AlertsScreen';
 import { HomeOverview } from './HomeOverview';
 // Static for the same reason; its recharts charts are loaded on first display (LazyHistoryCharts).
-import { HistoryScreen } from './history/HistoryScreen';
+import { HistoryScreen } from '../app/screens/history/HistoryScreen';
 import { HISTORY_SECTION, HOME_SECTION, SECTIONS } from '../constants/sections';
 import { WIDGET_CONFIG } from '../constants/widgets';
 import { useSection } from '../hooks/useSection';

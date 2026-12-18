@@ -3,17 +3,17 @@
  * calendrier de l'année (des grilles CSS, sans recharts).
  */
 import React from 'react';
-import { cn } from '../../lib/utils';
+import { cn } from '../../../lib/utils';
 import { formatNumber } from './format';
 
 /** Colours of the history series: semantic tokens, readable in both themes. */
 export const SERIES_COLORS = {
-  electricity: 'hsl(var(--warning))',
-  gas: 'hsl(var(--info))',
-  water: 'hsl(var(--success))',
-  temperature: 'hsl(var(--destructive))',
-  humidity: 'hsl(var(--info))',
-  neutral: 'hsl(var(--foreground))',
+  electricity: 'var(--pc-accent)',
+  gas: 'var(--pc-accent)',
+  water: 'var(--pc-accent)',
+  temperature: 'var(--pc-danger)',
+  humidity: 'var(--pc-accent)',
+  neutral: 'var(--pc-ink)',
 } as const;
 
 /** Palette of the free comparison, one colour per series. */
@@ -41,13 +41,13 @@ export const HourHeatmap = ({
     >
       <span />
       {Array.from({ length: 24 }, (_, h) => (
-        <span key={h} className="text-center text-[9px] text-muted-foreground">
+        <span key={h} className="text-center text-[9px] text-muted">
           {h % 3 === 0 ? `${h}h` : ''}
         </span>
       ))}
       {days.map((day, row) => (
         <React.Fragment key={day}>
-          <span className="pr-1 text-right text-[10px] leading-4 text-muted-foreground">
+          <span className="pr-1 text-right text-[10px] leading-4 text-muted">
             {day.slice(8)}/{day.slice(5, 7)}
           </span>
           {cells[row].map((value, h) => (
@@ -60,7 +60,7 @@ export const HourHeatmap = ({
                   ? undefined
                   : `${day.slice(8)}/${day.slice(5, 7)} ${h}h : ${formatNumber(value, 2)} kWh`
               }
-              className={cn('h-4 rounded-[2px]', value === null ? 'bg-muted' : 'bg-warning')}
+              className={cn('h-4 rounded-[2px]', value === null ? 'bg-canvas' : 'bg-accent')}
               style={
                 value === null || max === 0 ? undefined : { opacity: 0.12 + 0.88 * (value / max) }
               }
@@ -106,7 +106,7 @@ export const YearCalendar = ({
                 }
                 className={cn(
                   'aspect-square rounded-[2px]',
-                  cell.value === null ? 'bg-muted' : 'bg-warning',
+                  cell.value === null ? 'bg-canvas' : 'bg-accent',
                 )}
                 style={
                   cell.value === null || max === 0

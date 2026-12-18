@@ -1,16 +1,14 @@
 /** HistoryParts — Briques communes des vues de l'onglet Historique : carte, chiffre clé, écart, vide. */
 import React from 'react';
 import { ArrowDownRight, ArrowRight, ArrowUpRight } from 'lucide-react';
-import { TONE_CLASSES, type Tone } from '../../constants/widgets';
-import { cn } from '../../lib/utils';
-import type { IconComponent } from '../../types/icon';
-import { Skeleton } from '../../components/ui/Skeleton';
+import { cn } from '../../../lib/utils';
+import type { IconComponent } from '../../../types/icon';
+import { Skeleton } from '../../../components/ui/Skeleton';
 import { decimalsFor, formatNumber } from './format';
 
 interface HistoryCardProps {
   title: string;
   icon: IconComponent;
-  tone: Tone;
   subtitle?: string;
   testId: string;
   className?: string;
@@ -18,15 +16,14 @@ interface HistoryCardProps {
 }
 
 /**
- * A card of the history tab: domain chip, title, content.
+ * A card of the history tab: icon, title, content.
  *
- * @param props - Title, icon, tone, subtitle, test id and content.
+ * @param props - Title, icon, subtitle, test id and content.
  * @returns The card.
  */
 export const HistoryCard = ({
   title,
   icon: Icon,
-  tone,
   subtitle,
   testId,
   className,
@@ -34,20 +31,13 @@ export const HistoryCard = ({
 }: HistoryCardProps) => (
   <section
     data-testid={testId}
-    className={cn('min-w-0 rounded-tile bg-card p-4 sm:p-5', className)}
+    className={cn('min-w-0 rounded-block bg-surface p-4 sm:p-5', className)}
   >
     <header className="mb-4 flex flex-row items-center gap-3">
-      <span
-        className={cn(
-          'flex size-10 shrink-0 items-center justify-center rounded-full',
-          TONE_CLASSES[tone],
-        )}
-      >
-        <Icon size={18} aria-hidden="true" />
-      </span>
+      <Icon size={18} aria-hidden="true" className="shrink-0 text-muted" />
       <span className="min-w-0">
-        <h2 className="truncate font-display text-lg font-semibold text-foreground">{title}</h2>
-        {subtitle && <p className="truncate text-xs text-muted-foreground">{subtitle}</p>}
+        <h2 className="truncate font-display text-lg font-semibold text-ink">{title}</h2>
+        {subtitle && <p className="truncate text-xs text-muted">{subtitle}</p>}
       </span>
     </header>
     {children}
@@ -78,10 +68,10 @@ const DeltaBadge = ({
       className={cn(
         'inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-xs font-semibold',
         good === null
-          ? 'bg-secondary text-muted-foreground'
+          ? 'bg-canvas text-muted'
           : good
-            ? 'bg-success/15 text-success'
-            : 'bg-destructive/15 text-destructive',
+            ? 'bg-success text-ink'
+            : 'bg-danger/15 text-danger',
       )}
     >
       <Icon size={12} aria-hidden="true" />
@@ -119,16 +109,16 @@ export const Stat = ({
   comparedTo,
   testId,
 }: StatProps) => (
-  <div data-testid={testId} className="min-w-0 rounded-2xl bg-muted p-3">
-    <p className="truncate text-xs text-muted-foreground">{label}</p>
-    <p className="font-display text-2xl font-bold tracking-tight text-foreground">
+  <div data-testid={testId} className="min-w-0 rounded-2xl bg-canvas p-3">
+    <p className="truncate text-xs text-muted">{label}</p>
+    <p className="font-display text-2xl font-bold tracking-tight text-ink">
       {value === null
         ? '—'
         : `${approximate ? '≈ ' : ''}${formatNumber(value, decimalsFor(value))}`}
-      <span className="ml-1 text-sm font-medium text-muted-foreground">{unit}</span>
+      <span className="ml-1 text-sm font-medium text-muted">{unit}</span>
     </p>
     {percent !== null && (
-      <p className="mt-1 flex flex-row flex-wrap items-center gap-1 text-[11px] text-muted-foreground">
+      <p className="mt-1 flex flex-row flex-wrap items-center gap-1 text-[11px] text-muted">
         <DeltaBadge percent={percent} lowerIsBetter={lowerIsBetter} />
         {comparedTo && <span className="truncate">{comparedTo}</span>}
       </p>
@@ -155,7 +145,7 @@ export const ChartSkeleton = ({ height = 200 }: { height?: number }) => (
 export const EmptyChart = ({ children }: { children: React.ReactNode }) => (
   <p
     data-testid="history-empty"
-    className="rounded-2xl bg-muted p-4 text-center text-sm text-muted-foreground"
+    className="rounded-2xl bg-canvas p-4 text-center text-sm text-muted"
   >
     {children}
   </p>
@@ -186,7 +176,7 @@ export function Segmented<T extends string>({
     <div
       role="group"
       aria-label={label}
-      className={cn('flex flex-row gap-1 rounded-full bg-card p-1', className)}
+      className={cn('flex flex-row gap-1 rounded-full bg-surface p-1', className)}
     >
       {options.map((option) => (
         <button
@@ -196,10 +186,10 @@ export function Segmented<T extends string>({
           aria-pressed={option.value === value}
           onClick={() => onChange(option.value)}
           className={cn(
-            'h-9 flex-1 rounded-full px-3 text-sm whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden',
+            'h-9 flex-1 rounded-full px-3 text-sm whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-hidden',
             option.value === value
-              ? 'bg-primary font-semibold text-primary-foreground'
-              : 'font-medium text-muted-foreground hover:bg-secondary hover:text-foreground',
+              ? 'bg-ink font-semibold text-surface'
+              : 'font-medium text-muted hover:bg-canvas hover:text-ink',
           )}
         >
           {option.label}

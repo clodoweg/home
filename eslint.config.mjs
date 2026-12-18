@@ -26,7 +26,7 @@ const COGNITIVE_COMPLEXITY_BASELINE = {
   'src/lib/printer.ts': 31,
   'src/screens/DashboardScreen.tsx': 22,
   'src/screens/HomeSummaryTiles.tsx': 37,
-  'src/screens/history/EnergyHistory.tsx': 20,
+  'src/app/screens/history/EnergyHistory.tsx': 20,
   'src/services/client.ts': 29,
 };
 

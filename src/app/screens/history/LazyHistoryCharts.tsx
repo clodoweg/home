@@ -5,7 +5,7 @@
  * détecté par check:dist).
  */
 import React, { Suspense } from 'react';
-import { ChartLoadBoundary } from '../../components/ui/LazyCharts';
+import { ChartLoadBoundary } from '../../../components/ui/LazyCharts';
 import type * as Charts from './HistoryCharts';
 import { ChartSkeleton } from './HistoryParts';
 

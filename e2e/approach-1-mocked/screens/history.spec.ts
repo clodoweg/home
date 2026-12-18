@@ -6,7 +6,7 @@ import { test, expect, type Page } from '@playwright/test';
 import { mockAllApis } from '../../fixtures/api-mocks';
 import { bypassClerkAuth } from '../../fixtures/auth';
 import { ADMIN_PROFILE, USER_PROFILE, type TestUserProfile } from '../../fixtures/users';
-import { openSection, waitForDashboardReady } from '../../helpers/assertions';
+import { waitForDashboardReady } from '../../helpers/assertions';
 
 const NOW = new Date('2026-02-26T12:00:00+01:00');
 
@@ -17,9 +17,9 @@ async function openHistory(page: Page, profile: TestUserProfile = ADMIN_PROFILE,
     userProfile: profile,
     widgetPreferences: { ...profile.widgetPreferences, ...preferences },
   });
-  await page.goto('/');
+  // On a phone the history opens from the energy screen, not from the bottom bar.
+  await page.goto('/#historique');
   await waitForDashboardReady(page);
-  await openSection(page, 'historique');
   await expect(page.getByTestId('history-screen')).toBeVisible();
   return mocks;
 }
@@ -145,9 +145,8 @@ test.describe('Historique', () => {
           }),
       },
     });
-    await page.goto('/');
+    await page.goto('/#historique');
     await waitForDashboardReady(page);
-    await openSection(page, 'historique');
     await page.getByTestId('history-tab-animaux').click();
     await expect(page.getByTestId('history-pets-feeder')).toContainText('Compteurs indisponibles', {
       timeout: 15_000,

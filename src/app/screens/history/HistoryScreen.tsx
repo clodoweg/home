@@ -2,21 +2,25 @@
  * HistoryScreen — Onglet Historique : choix de la période (semaine, mois, année), comparaison
  * avec l'an passé, unité (quantité ou euros) et vues par domaine (Énergie, Appareils, Climat,
  * Animaux, Sécurité) ou croisées. Chaque vue ne montre que les domaines dont le widget est
- * visible pour l'utilisateur (droits, widgets masqués). Chargé à la demande avec recharts.
+ * visible pour l'utilisateur (droits, widgets masqués). Statique (voir ScreenOutlet) ; ses
+ * graphiques recharts se chargent au premier affichage (LazyHistoryCharts).
  */
 import React, { useCallback, useMemo } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { useWidgetPreferences } from '../../context/WidgetPreferencesContext';
-import { useDailyUsage } from '../../hooks/history/useHistoryData';
+import { useWidgetPreferences } from '../../../context/WidgetPreferencesContext';
+import { useDailyUsage } from '../../../hooks/history/useHistoryData';
 import {
   useHistoryView,
   type HistoryTab,
   type HistoryUnit,
-} from '../../hooks/history/useHistoryView';
-import { listTemperatureSensors } from '../../lib/temperature-sensors';
-import { periodLabel, previousYearLabel, type Granularity } from '../../lib/history/period';
-import type { HAState } from '../../services/api';
-import { cn } from '../../lib/utils';
+} from '../../../hooks/history/useHistoryView';
+import { listTemperatureSensors } from '../../../lib/temperature-sensors';
+import { periodLabel, previousYearLabel, type Granularity } from '../../../lib/history/period';
+import type { HAState } from '../../../services/api';
+import { cn } from '../../../lib/utils';
+import { BackLink } from '../../../components/kit/BackLink';
+import { ScreenTitle } from '../../../components/kit/ScreenTitle';
+import { routeHref } from '../../routes';
 import { ClimateHistory } from './ClimateHistory';
 import { CrossHistory } from './CrossHistory';
 import { DevicesHistory } from './DevicesHistory';
@@ -126,11 +130,10 @@ export const HistoryScreen = ({
   const showsUnit = tab === 'energie' || (tab === 'appareils' && visible.devices.plugs);
 
   return (
-    <div data-testid="history-screen" className="flex flex-col gap-3 sm:gap-4">
-      <div className="flex flex-col gap-3 px-2 pt-2 lg:flex-row lg:items-end lg:justify-between">
-        <h1 className="font-display text-3xl font-bold tracking-tight text-foreground md:text-4xl">
-          Historique
-        </h1>
+    <div data-testid="history-screen" className="flex flex-col gap-3 px-4 pb-6 sm:gap-4 xl:px-0">
+      <BackLink href={routeHref({ screen: 'energie' })} label="Énergie" />
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
+        <ScreenTitle>Historique</ScreenTitle>
         <Segmented
           label="Granularité"
           testIdPrefix="history-granularity"
@@ -141,25 +144,25 @@ export const HistoryScreen = ({
         />
       </div>
 
-      <div className="flex flex-row items-center gap-2 rounded-tile bg-card p-2">
+      <div className="flex flex-row items-center gap-2 rounded-block bg-surface p-2">
         <button
           type="button"
           data-testid="history-previous"
           aria-label="Période précédente"
           onClick={() => view.shift(-1)}
-          className="flex size-11 shrink-0 items-center justify-center rounded-full text-foreground hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden"
+          className="flex size-11 shrink-0 items-center justify-center rounded-full text-ink hover:bg-canvas focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-hidden"
         >
           <ChevronLeft size={20} />
         </button>
         <p className="min-w-0 flex-1 text-center">
           <span
             data-testid="history-period-label"
-            className="block truncate font-display text-lg font-semibold text-foreground"
+            className="block truncate font-display text-lg font-semibold text-ink"
           >
             {periodLabel(view.period)}
           </span>
           {view.compare && (
-            <span className="block truncate text-xs text-muted-foreground">
+            <span className="block truncate text-xs text-muted">
               comparé à {previousYearLabel(view.period)}
             </span>
           )}
@@ -170,7 +173,7 @@ export const HistoryScreen = ({
           aria-label="Période suivante"
           disabled={view.isCurrent}
           onClick={() => view.shift(1)}
-          className="flex size-11 shrink-0 items-center justify-center rounded-full text-foreground hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden disabled:opacity-30"
+          className="flex size-11 shrink-0 items-center justify-center rounded-full text-ink hover:bg-canvas focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-hidden disabled:opacity-30"
         >
           <ChevronRight size={20} />
         </button>
@@ -189,10 +192,10 @@ export const HistoryScreen = ({
               aria-pressed={id === tab}
               onClick={() => view.setTab(id)}
               className={cn(
-                'h-10 shrink-0 rounded-full px-4 text-sm whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden',
+                'h-10 shrink-0 rounded-full px-4 text-sm whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-hidden',
                 id === tab
-                  ? 'bg-primary font-semibold text-primary-foreground'
-                  : 'bg-card font-medium text-muted-foreground hover:text-foreground',
+                  ? 'bg-ink font-semibold text-surface'
+                  : 'bg-surface font-medium text-ink hover:bg-selected',
               )}
             >
               {TAB_LABELS[id]}
@@ -209,7 +212,7 @@ export const HistoryScreen = ({
               onChange={view.setUnit}
             />
           )}
-          <label className="flex h-11 cursor-pointer flex-row items-center gap-2 rounded-full bg-card px-4 text-sm text-foreground">
+          <label className="flex h-11 cursor-pointer flex-row items-center gap-2 rounded-full bg-surface px-4 text-sm text-ink">
             <input
               type="checkbox"
               data-testid="history-compare"

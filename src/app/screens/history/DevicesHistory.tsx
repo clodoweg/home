@@ -4,11 +4,11 @@
  */
 import React, { useMemo } from 'react';
 import { Lightbulb, Plug, Printer, WashingMachine, Waves } from 'lucide-react';
-import { PLUG_ENTITIES } from '../../constants/entities';
-import { useHAStatistics, useHistoryElectricity } from '../../hooks/history/useHistoryData';
-import type { HistoryView } from '../../hooks/history/useHistoryView';
-import type { UsageResponse } from '../../services/history';
-import { costDays, electricityDays } from '../../lib/history/energy';
+import { PLUG_ENTITIES } from '../../../constants/entities';
+import { useHAStatistics, useHistoryElectricity } from '../../../hooks/history/useHistoryData';
+import type { HistoryView } from '../../../hooks/history/useHistoryView';
+import type { UsageResponse } from '../../../services/history';
+import { costDays, electricityDays } from '../../../lib/history/energy';
 import {
   aggregateDays,
   comparableDayTotals,
@@ -21,8 +21,8 @@ import {
   type DayValue,
   type Period,
   isTwelveMonths,
-} from '../../lib/history/period';
-import { lightHoursByRoom, statisticDays, usageDays } from '../../lib/history/series';
+} from '../../../lib/history/period';
+import { lightHoursByRoom, statisticDays, usageDays } from '../../../lib/history/series';
 import { addDays } from 'date-fns';
 import { ComparisonBars } from './LazyHistoryCharts';
 import { SERIES_COLORS } from './HistoryGrids';
@@ -108,7 +108,6 @@ const PlugsCard = ({ view }: { view: HistoryView }) => {
       title="Prises"
       subtitle="Compteurs d'énergie des prises"
       icon={Plug}
-      tone="lime"
     >
       <div className="mb-4 grid grid-cols-3 gap-2">
         {computed.plugs.map((plug) => (
@@ -187,7 +186,6 @@ const LightsCard = ({
       title="Lumières"
       subtitle="Heures d'allumage par pièce"
       icon={Lightbulb}
-      tone="sun"
     >
       {loading ? (
         <ChartSkeleton height={160} />
@@ -199,14 +197,14 @@ const LightsCard = ({
         <ul className="flex flex-col gap-2">
           {rooms.map(({ room, hours }) => (
             <li key={room} className="flex flex-row items-center gap-3 text-sm">
-              <span className="w-28 shrink-0 truncate text-foreground">{room}</span>
-              <span className="h-3 flex-1 overflow-hidden rounded-full bg-muted">
+              <span className="w-28 shrink-0 truncate text-ink">{room}</span>
+              <span className="h-3 flex-1 overflow-hidden rounded-full bg-canvas">
                 <span
-                  className="block h-full rounded-full bg-sun"
+                  className="block h-full rounded-full bg-gauge"
                   style={{ width: `${max ? (hours / max) * 100 : 0}%` }}
                 />
               </span>
-              <span className="w-16 shrink-0 text-right text-muted-foreground tabular-nums">
+              <span className="w-16 shrink-0 text-right text-muted tabular-nums">
                 {formatNumber(hours, 1)} h
               </span>
             </li>
@@ -282,7 +280,6 @@ export const DevicesHistory = ({
           testId="history-devices-spa"
           title="Spa"
           icon={Waves}
-          tone="aqua"
           metrics={metrics.spa}
           view={view}
           loading={usageLoading}
@@ -295,7 +292,6 @@ export const DevicesHistory = ({
           testId="history-devices-washer"
           title="Lave-linge"
           icon={WashingMachine}
-          tone="aqua"
           metrics={metrics.washer}
           view={view}
           loading={usageLoading}
@@ -308,7 +304,6 @@ export const DevicesHistory = ({
           testId="history-devices-printer"
           title="Imprimante 3D"
           icon={Printer}
-          tone="aqua"
           metrics={metrics.printer}
           view={view}
           loading={usageLoading}

@@ -23,16 +23,16 @@ import {
 import { formatNumber } from './format';
 import { SERIES_COLORS } from './HistoryGrids';
 
-const AXIS_TICK = { fontSize: 10, fill: 'hsl(var(--muted-foreground))' };
+const AXIS_TICK = { fontSize: 10, fill: 'var(--pc-muted)' };
 const TOOLTIP_STYLE = {
   contentStyle: {
-    background: 'hsl(var(--popover))',
-    border: '1px solid hsl(var(--border))',
+    background: 'var(--pc-surface)',
+    border: '1px solid var(--pc-line)',
     borderRadius: 8,
     fontSize: 11,
-    color: 'hsl(var(--popover-foreground))',
+    color: 'var(--pc-ink)',
   },
-  labelStyle: { color: 'hsl(var(--muted-foreground))' },
+  labelStyle: { color: 'var(--pc-muted)' },
 };
 
 const formatter = (unit: string, decimals: number) => (value: unknown) =>
@@ -76,7 +76,7 @@ export const ComparisonBars = ({
     <div style={{ height }}>
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={data} margin={{ top: 8, right: 4, bottom: 0, left: 0 }} barGap={1}>
-          <CartesianGrid stroke="hsl(var(--border))" strokeDasharray="2 4" vertical={false} />
+          <CartesianGrid stroke="var(--pc-line)" strokeDasharray="2 4" vertical={false} />
           <XAxis
             dataKey="label"
             tick={AXIS_TICK}
@@ -93,7 +93,7 @@ export const ComparisonBars = ({
           />
           <Tooltip
             {...TOOLTIP_STYLE}
-            cursor={{ fill: 'hsl(var(--muted))' }}
+            cursor={{ fill: 'var(--pc-comfort)' }}
             formatter={formatter(unit, decimals)}
           />
           {previous && (
@@ -162,7 +162,7 @@ export const RangeChart = ({
     <div style={{ height }}>
       <ResponsiveContainer width="100%" height="100%">
         <ComposedChart data={data} margin={{ top: 8, right: 4, bottom: 0, left: 0 }}>
-          <CartesianGrid stroke="hsl(var(--border))" strokeDasharray="2 4" vertical={false} />
+          <CartesianGrid stroke="var(--pc-line)" strokeDasharray="2 4" vertical={false} />
           <XAxis
             dataKey="label"
             tick={AXIS_TICK}
@@ -253,7 +253,7 @@ export const GasScatter = ({
   <div style={{ height }}>
     <ResponsiveContainer width="100%" height="100%">
       <ScatterChart margin={{ top: 8, right: 8, bottom: 8, left: 0 }}>
-        <CartesianGrid stroke="hsl(var(--border))" strokeDasharray="2 4" />
+        <CartesianGrid stroke="var(--pc-line)" strokeDasharray="2 4" />
         <XAxis
           type="number"
           dataKey="temp"
@@ -341,7 +341,7 @@ export const CrossChart = ({
     <div style={{ height }}>
       <ResponsiveContainer width="100%" height="100%">
         <ComposedChart data={data} margin={{ top: 8, right: 4, bottom: 0, left: 0 }}>
-          <CartesianGrid stroke="hsl(var(--border))" strokeDasharray="2 4" vertical={false} />
+          <CartesianGrid stroke="var(--pc-line)" strokeDasharray="2 4" vertical={false} />
           <XAxis
             dataKey="label"
             tick={AXIS_TICK}

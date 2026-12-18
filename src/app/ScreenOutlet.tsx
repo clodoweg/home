@@ -12,7 +12,7 @@ import { SecurityScreen } from './screens/SecurityScreen';
 // longer drops the simulated auth (caught by check:dist).
 import { AlertsScreen } from '../screens/AlertsScreen';
 // Static for the same reason; its recharts charts are loaded on first display (LazyHistoryCharts).
-import { HistoryScreen } from '../screens/history/HistoryScreen';
+import { HistoryScreen } from './screens/history/HistoryScreen';
 import { useHAData } from '../hooks/useHAData';
 import { useUserProfile } from '../context/UserContext';
 

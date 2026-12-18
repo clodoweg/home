@@ -4,8 +4,7 @@
  */
 import React, { useMemo } from 'react';
 import { addDays } from 'date-fns';
-import type { Tone } from '../../constants/widgets';
-import type { HistoryView } from '../../hooks/history/useHistoryView';
+import type { HistoryView } from '../../../hooks/history/useHistoryView';
 import {
   aggregateDays,
   comparableDayTotals,
@@ -16,8 +15,8 @@ import {
   sumKnown,
   type DayValue,
   type Period,
-} from '../../lib/history/period';
-import type { IconComponent } from '../../types/icon';
+} from '../../../lib/history/period';
+import type { IconComponent } from '../../../types/icon';
 import { ComparisonBars } from './LazyHistoryCharts';
 import { SERIES_COLORS } from './HistoryGrids';
 import { ChartSkeleton, EmptyChart, HistoryCard, Stat } from './HistoryParts';
@@ -44,7 +43,6 @@ interface UsageCardProps {
   title: string;
   subtitle?: string;
   icon: IconComponent;
-  tone: Tone;
   metrics: UsageMetric[];
   view: HistoryView;
   loading: boolean;
@@ -65,7 +63,7 @@ export const NO_USAGE_YET =
 /**
  * Counters of a device over the period, against the same period a year earlier.
  *
- * @param props - Title, icon, tone, counters, view and loading state.
+ * @param props - Title, icon, counters, view and loading state.
  * @returns The card.
  */
 export const UsageCard = ({
@@ -73,7 +71,6 @@ export const UsageCard = ({
   title,
   subtitle,
   icon,
-  tone,
   metrics,
   view,
   loading,
@@ -104,7 +101,7 @@ export const UsageCard = ({
   const comparedTo = `vs ${previousYearLabel(period)}`;
 
   return (
-    <HistoryCard testId={testId} title={title} subtitle={subtitle} icon={icon} tone={tone}>
+    <HistoryCard testId={testId} title={title} subtitle={subtitle} icon={icon}>
       <div
         className={rows.length > 2 ? 'mb-4 grid grid-cols-3 gap-2' : 'mb-4 grid grid-cols-2 gap-2'}
       >

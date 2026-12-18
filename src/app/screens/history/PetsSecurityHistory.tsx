@@ -5,9 +5,9 @@
  */
 import React, { useMemo } from 'react';
 import { BellRing, Camera, Cat, Droplet, ShieldCheck } from 'lucide-react';
-import type { HistoryView } from '../../hooks/history/useHistoryView';
-import type { UsageResponse } from '../../services/history';
-import { usageDays, usageEntities } from '../../lib/history/series';
+import type { HistoryView } from '../../../hooks/history/useHistoryView';
+import type { UsageResponse } from '../../../services/history';
+import { usageDays, usageEntities } from '../../../lib/history/series';
 import { SERIES_COLORS } from './HistoryGrids';
 import { UsageCard } from './UsageCard';
 
@@ -51,7 +51,6 @@ export const PetsHistory = ({
           testId="history-pets-feeder"
           title="Croquettes"
           icon={Cat}
-          tone="tangerine"
           metrics={metrics.feeder}
           view={view}
           loading={usageLoading}
@@ -64,7 +63,6 @@ export const PetsHistory = ({
           testId="history-pets-fountain"
           title="Fontaine"
           icon={Droplet}
-          tone="tangerine"
           metrics={metrics.fountain}
           view={view}
           loading={usageLoading}
@@ -146,7 +144,6 @@ export const SecurityHistory = ({
           testId="history-security-alarm"
           title="Alarme"
           icon={ShieldCheck}
-          tone="coral"
           metrics={metrics.alarm}
           view={view}
           loading={usageLoading}
@@ -159,7 +156,6 @@ export const SecurityHistory = ({
           testId="history-security-cameras"
           title="Détections des caméras"
           icon={Camera}
-          tone="coral"
           metrics={metrics.cameras}
           view={view}
           loading={usageLoading}
@@ -172,7 +168,6 @@ export const SecurityHistory = ({
           testId="history-security-alerts"
           title="Alertes"
           icon={BellRing}
-          tone="coral"
           metrics={metrics.alerts}
           view={view}
           loading={usageLoading}

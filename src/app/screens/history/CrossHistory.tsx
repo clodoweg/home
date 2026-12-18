@@ -4,16 +4,16 @@
  */
 import React, { useMemo, useState } from 'react';
 import { Shuffle } from 'lucide-react';
-import { PLUG_ENTITIES } from '../../constants/entities';
-import { useGasData } from '../../hooks/useGasData';
-import { useSuezData } from '../../hooks/useSuezData';
-import { useHAStatistics, useHistoryElectricity } from '../../hooks/history/useHistoryData';
-import type { HistoryView } from '../../hooks/history/useHistoryView';
-import { electricityDays, gasDays, waterDays } from '../../lib/history/energy';
-import { aggregateDays, periodBuckets, type DayValue } from '../../lib/history/period';
-import { statisticDays, usageDays } from '../../lib/history/series';
-import type { TemperatureSensorRow } from '../../lib/temperature-sensors';
-import type { UsageResponse } from '../../services/history';
+import { PLUG_ENTITIES } from '../../../constants/entities';
+import { useGasData } from '../../../hooks/useGasData';
+import { useSuezData } from '../../../hooks/useSuezData';
+import { useHAStatistics, useHistoryElectricity } from '../../../hooks/history/useHistoryData';
+import type { HistoryView } from '../../../hooks/history/useHistoryView';
+import { electricityDays, gasDays, waterDays } from '../../../lib/history/energy';
+import { aggregateDays, periodBuckets, type DayValue } from '../../../lib/history/period';
+import { statisticDays, usageDays } from '../../../lib/history/series';
+import type { TemperatureSensorRow } from '../../../lib/temperature-sensors';
+import type { UsageResponse } from '../../../services/history';
 import { CrossChart, type CrossSeries } from './LazyHistoryCharts';
 import { CROSS_COLORS } from './HistoryGrids';
 import { EmptyChart, HistoryCard } from './HistoryParts';
@@ -171,11 +171,10 @@ export const CrossHistory = ({ view, rooms, usage, visible, isLightShown }: Cros
       title="Croiser des données"
       subtitle="Jusqu'à trois séries sur la même période (deux axes quand les unités diffèrent)"
       icon={Shuffle}
-      tone="lilac"
     >
       <div className="mb-4 grid grid-cols-1 gap-2 sm:grid-cols-3">
         {Array.from({ length: MAX_SERIES }, (_, i) => (
-          <label key={i} className="flex min-w-0 flex-col gap-1 text-xs text-muted-foreground">
+          <label key={i} className="flex min-w-0 flex-col gap-1 text-xs text-muted">
             Série {i + 1}
             <select
               data-testid={`history-cross-select-${i}`}
@@ -185,7 +184,7 @@ export const CrossHistory = ({ view, rooms, usage, visible, isLightShown }: Cros
                 next[i] = event.target.value;
                 setChosen(next);
               }}
-              className="h-11 w-full min-w-0 rounded-xl bg-muted px-3 text-sm text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden"
+              className="h-11 w-full min-w-0 rounded-xl bg-canvas px-3 text-sm text-ink focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-hidden"
             >
               <option value={NONE}>{i === 0 ? 'Choisir une série' : 'Aucune'}</option>
               {options.map((option) => (

@@ -6,10 +6,10 @@
 import React, { useMemo } from 'react';
 import { addDays } from 'date-fns';
 import { CloudSun, Droplets, Flame, Moon, Zap } from 'lucide-react';
-import { useGasData } from '../../hooks/useGasData';
-import { useSuezData } from '../../hooks/useSuezData';
-import { useHistoryElectricity, useLoadCurve } from '../../hooks/history/useHistoryData';
-import type { HistoryView } from '../../hooks/history/useHistoryView';
+import { useGasData } from '../../../hooks/useGasData';
+import { useSuezData } from '../../../hooks/useSuezData';
+import { useHistoryElectricity, useLoadCurve } from '../../../hooks/history/useHistoryData';
+import type { HistoryView } from '../../../hooks/history/useHistoryView';
 import {
   costDays,
   electricityDays,
@@ -23,7 +23,7 @@ import {
   yearCalendar,
   type EnergyDay,
   type EnergyKind,
-} from '../../lib/history/energy';
+} from '../../../lib/history/energy';
 import {
   aggregateDays,
   comparableDayTotals,
@@ -34,10 +34,9 @@ import {
   sumKnown,
   type Period,
   isTwelveMonths,
-} from '../../lib/history/period';
-import { DEFAULT_WATER_PRICE } from '../../lib/history/tariffs';
-import type { Tone } from '../../constants/widgets';
-import type { IconComponent } from '../../types/icon';
+} from '../../../lib/history/period';
+import { DEFAULT_WATER_PRICE } from '../../../lib/history/tariffs';
+import type { IconComponent } from '../../../types/icon';
 import { ComparisonBars, GasScatter } from './LazyHistoryCharts';
 import { HourHeatmap, SERIES_COLORS, YearCalendar } from './HistoryGrids';
 import { ChartSkeleton, EmptyChart, HistoryCard, Stat } from './HistoryParts';
@@ -45,14 +44,13 @@ import { ChartSkeleton, EmptyChart, HistoryCard, Stat } from './HistoryParts';
 interface EnergyMeta {
   title: string;
   icon: IconComponent;
-  tone: Tone;
   color: string;
 }
 
 const META: Record<EnergyKind, EnergyMeta> = {
-  electricity: { title: 'Électricité', icon: Zap, tone: 'lime', color: SERIES_COLORS.electricity },
-  gas: { title: 'Gaz', icon: Flame, tone: 'lime', color: SERIES_COLORS.gas },
-  water: { title: 'Eau', icon: Droplets, tone: 'aqua', color: SERIES_COLORS.water },
+  electricity: { title: 'Électricité', icon: Zap, color: SERIES_COLORS.electricity },
+  gas: { title: 'Gaz', icon: Flame, color: SERIES_COLORS.gas },
+  water: { title: 'Eau', icon: Droplets, color: SERIES_COLORS.water },
 };
 
 /** Quantity unit of an energy for a period: water in m³ over a year, litres otherwise. */
@@ -113,12 +111,7 @@ const EnergyCard = ({ kind, days, view, loading, waterPrice }: EnergyCardProps) 
   const approximateGas = kind === 'gas' && isCost && periodHasApproximateGasPrice(period);
 
   return (
-    <HistoryCard
-      testId={`history-energy-${kind}`}
-      title={meta.title}
-      icon={meta.icon}
-      tone={meta.tone}
-    >
+    <HistoryCard testId={`history-energy-${kind}`} title={meta.title} icon={meta.icon}>
       <div className="mb-4 grid grid-cols-3 gap-2">
         <Stat
           testId={`history-energy-${kind}-total`}
@@ -154,7 +147,7 @@ const EnergyCard = ({ kind, days, view, loading, waterPrice }: EnergyCardProps) 
         />
       )}
       {approximateGas && (
-        <p className="mt-2 text-[11px] text-muted-foreground">
+        <p className="mt-2 text-[11px] text-muted">
           Prix du gaz approché pour certains mois de cette période.
         </p>
       )}
@@ -181,7 +174,6 @@ const GasWeatherCard = ({ days, view }: { days: EnergyDay[]; view: HistoryView }
       title="Gaz et météo"
       subtitle="Degrés-jours base 18 °C : la consommation à météo égale"
       icon={CloudSun}
-      tone="lime"
     >
       <div className="mb-4 grid grid-cols-3 gap-2">
         <Stat
@@ -234,7 +226,6 @@ const ElectricityPatternCard = ({ days, view }: { days: EnergyDay[]; view: Histo
         title="Électricité jour par jour"
         subtitle="Plus la case est foncée, plus la journée a consommé"
         icon={Zap}
-        tone="lime"
       >
         <YearCalendar weeks={calendar.weeks} max={calendar.max} unit="kWh" />
       </HistoryCard>
@@ -247,7 +238,6 @@ const ElectricityPatternCard = ({ days, view }: { days: EnergyDay[]; view: Histo
       title="Électricité heure par heure"
       subtitle="Courbe de charge Enedis, par pas de 30 minutes"
       icon={Moon}
-      tone="lime"
     >
       <div className="mb-4 grid grid-cols-2 gap-2">
         <Stat
@@ -269,7 +259,7 @@ const ElectricityPatternCard = ({ days, view }: { days: EnergyDay[]; view: Histo
       ) : (
         <>
           <HourHeatmap days={heatmap.days} cells={heatmap.cells} max={heatmap.max} />
-          <p className="mt-4 mb-1 text-xs text-muted-foreground">Talon de nuit par jour (W)</p>
+          <p className="mt-4 mb-1 text-xs text-muted">Talon de nuit par jour (W)</p>
           <ComparisonBars
             labels={labels}
             values={baseline}
@@ -335,7 +325,7 @@ export const EnergyHistory = ({
       )}
       {visible.gas && <GasWeatherCard days={gasList} view={view} />}
       {visible.electricity && <ElectricityPatternCard days={elecDays} view={view} />}
-      <p className="text-[11px] text-muted-foreground xl:col-span-2">
+      <p className="text-[11px] text-muted xl:col-span-2">
         Coûts estimés : part consommation TTC (tarif réglementé Base pour l&apos;électricité, prix
         repère de la CRE pour le gaz, prix Suez pour l&apos;eau), abonnements exclus.
       </p>

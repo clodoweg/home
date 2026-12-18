@@ -5,20 +5,23 @@
  */
 import React, { useMemo, useState } from 'react';
 import { Droplets, Smile, Thermometer } from 'lucide-react';
-import { useWidgetPreferences } from '../../context/WidgetPreferencesContext';
-import { useHAStatistics } from '../../hooks/history/useHistoryData';
-import type { HistoryView } from '../../hooks/history/useHistoryView';
-import { listTemperatureSensors, type TemperatureSensorRow } from '../../lib/temperature-sensors';
+import { useWidgetPreferences } from '../../../context/WidgetPreferencesContext';
+import { useHAStatistics } from '../../../hooks/history/useHistoryData';
+import type { HistoryView } from '../../../hooks/history/useHistoryView';
+import {
+  listTemperatureSensors,
+  type TemperatureSensorRow,
+} from '../../../lib/temperature-sensors';
 import {
   aggregateDays,
   periodBuckets,
   previousYearLabel,
   type Period,
   isTwelveMonths,
-} from '../../lib/history/period';
-import { comfortHours, statisticDays } from '../../lib/history/series';
-import type { HAState, StatisticRow } from '../../services/api';
-import { cn } from '../../lib/utils';
+} from '../../../lib/history/period';
+import { comfortHours, statisticDays } from '../../../lib/history/series';
+import type { HAState, StatisticRow } from '../../../services/api';
+import { cn } from '../../../lib/utils';
 import { RangeChart } from './LazyHistoryCharts';
 import { SERIES_COLORS } from './HistoryGrids';
 import { ChartSkeleton, EmptyChart, HistoryCard, Stat } from './HistoryParts';
@@ -120,16 +123,16 @@ const MeasureBlock = ({
  */
 const ComfortBar = ({ hours }: { hours: { ok: number; warning: number; alert: number } }) => {
   const total = hours.ok + hours.warning + hours.alert;
-  if (total === 0) return <span className="text-xs text-muted-foreground">—</span>;
+  if (total === 0) return <span className="text-xs text-muted">—</span>;
   const pct = (v: number) => (v / total) * 100;
   return (
     <span
-      className="flex h-3 w-full flex-row overflow-hidden rounded-full bg-muted"
+      className="flex h-3 w-full flex-row overflow-hidden rounded-full bg-canvas"
       title={`${formatNumber(pct(hours.ok), 0)} % dans la zone de confort`}
     >
       <span className="bg-success" style={{ width: `${pct(hours.ok)}%` }} />
-      <span className="bg-warning" style={{ width: `${pct(hours.warning)}%` }} />
-      <span className="bg-destructive" style={{ width: `${pct(hours.alert)}%` }} />
+      <span className="bg-gauge" style={{ width: `${pct(hours.warning)}%` }} />
+      <span className="bg-danger" style={{ width: `${pct(hours.alert)}%` }} />
     </span>
   );
 };
@@ -194,7 +197,6 @@ export const ClimateHistory = ({ view, sensors, metadata }: ClimateHistoryProps)
         title="Par pièce"
         subtitle="Moyenne du jour, et plage du minimum au maximum"
         icon={Thermometer}
-        tone="cobalt"
       >
         <div role="tablist" aria-label="Pièce" className="mb-4 flex flex-row flex-wrap gap-1">
           {rows.map((row) => (
@@ -206,10 +208,10 @@ export const ClimateHistory = ({ view, sensors, metadata }: ClimateHistoryProps)
               aria-selected={row.tempId === selected.tempId}
               onClick={() => setSelectedId(row.tempId)}
               className={cn(
-                'h-9 shrink-0 rounded-full px-4 text-sm whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden',
+                'h-9 shrink-0 rounded-full px-4 text-sm whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-hidden',
                 row.tempId === selected.tempId
-                  ? 'bg-primary font-semibold text-primary-foreground'
-                  : 'bg-muted font-medium text-muted-foreground hover:text-foreground',
+                  ? 'bg-ink font-semibold text-surface'
+                  : 'bg-canvas font-medium text-muted hover:text-ink',
               )}
             >
               {row.name}
@@ -247,14 +249,13 @@ export const ClimateHistory = ({ view, sensors, metadata }: ClimateHistoryProps)
         title="Confort"
         subtitle={`Part des ${timeUnit} dans la zone de confort, d'après tes seuils`}
         icon={Smile}
-        tone="cobalt"
       >
         {current.isLoading ? (
           <ChartSkeleton height={200} />
         ) : (
           <table className="w-full text-sm">
             <thead>
-              <tr className="text-left text-xs text-muted-foreground">
+              <tr className="text-left text-xs text-muted">
                 <th className="pb-2 font-medium">Pièce</th>
                 <th className="pb-2 font-medium">
                   <Thermometer size={12} className="mr-1 inline" aria-hidden="true" />
@@ -281,9 +282,9 @@ export const ClimateHistory = ({ view, sensors, metadata }: ClimateHistoryProps)
                   <tr
                     key={row.tempId}
                     data-testid={`history-comfort-${row.tempId}`}
-                    className="border-t border-border"
+                    className="border-t border-line"
                   >
-                    <td className="max-w-28 truncate py-2 pr-2 text-foreground">{row.name}</td>
+                    <td className="max-w-28 truncate py-2 pr-2 text-ink">{row.name}</td>
                     <td className="w-2/5 py-2">
                       <ComfortBar hours={temp} />
                     </td>
@@ -291,7 +292,7 @@ export const ClimateHistory = ({ view, sensors, metadata }: ClimateHistoryProps)
                       {hum ? (
                         <ComfortBar hours={hum} />
                       ) : (
-                        <span className="text-xs text-muted-foreground">—</span>
+                        <span className="text-xs text-muted">—</span>
                       )}
                     </td>
                   </tr>
@@ -300,17 +301,17 @@ export const ClimateHistory = ({ view, sensors, metadata }: ClimateHistoryProps)
             </tbody>
           </table>
         )}
-        <p className="mt-3 flex flex-row flex-wrap gap-3 text-[11px] text-muted-foreground">
+        <p className="mt-3 flex flex-row flex-wrap gap-3 text-[11px] text-muted">
           <span className="flex items-center gap-1">
             <span className="size-2 rounded-full bg-success" />
             Confort
           </span>
           <span className="flex items-center gap-1">
-            <span className="size-2 rounded-full bg-warning" />
+            <span className="size-2 rounded-full bg-gauge" />
             Limite
           </span>
           <span className="flex items-center gap-1">
-            <span className="size-2 rounded-full bg-destructive" />
+            <span className="size-2 rounded-full bg-danger" />
             Hors zone
           </span>
         </p>
