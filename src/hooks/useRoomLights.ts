@@ -83,5 +83,5 @@ export function useRoomLights() {
     [rooms, handleToggleLight],
   );
 
-  return { rooms, toggleRoom, setRoomLevel, allOff };
+  return { rooms, toggleRoom, setRoomLevel, allOff, toggleLight: handleToggleLight };
 }

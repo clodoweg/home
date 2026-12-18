@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import type { Route, Screen } from './routes';
 import { PendingScreen } from './screens/PendingScreen';
 import { HomeScreen } from './screens/HomeScreen';
+import { RoomScreen } from './screens/RoomScreen';
 // Static on purpose: as a lazy chunk it splits UserContext into a shared chunk, where the build no
 // longer drops the simulated auth (caught by check:dist).
 import { AlertsScreen } from '../screens/AlertsScreen';
@@ -58,6 +59,8 @@ export const ScreenOutlet = ({
   switch (route.screen) {
     case 'maison':
       return <HomeScreen visibleWidgets={visibleWidgets} />;
+    case 'piece':
+      return <RoomScreen slug={route.param ?? ''} visibleWidgets={visibleWidgets} />;
     case 'historique':
       return <History visibleWidgets={visibleWidgets} />;
     case 'alertes':

@@ -70,12 +70,12 @@ describe('AlertsScreen', () => {
     expect(screen.getByTestId('alert-2')).toHaveAttribute('data-unread', 'true');
   });
 
-  it('opens the widget of an alert and closes the panel', async () => {
+  it('opens the screen of an alert and closes the panel', async () => {
     const onClose = vi.fn();
     const user = userEvent.setup();
     renderScreen(onClose);
     const link = await screen.findByTestId('alert-1');
-    expect(link).toHaveAttribute('href', '#animaux/feeder');
+    expect(link).toHaveAttribute('href', '#chat');
     await user.click(link);
     expect(onClose).toHaveBeenCalled();
   });
