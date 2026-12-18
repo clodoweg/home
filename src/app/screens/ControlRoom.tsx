@@ -1,14 +1,16 @@
 /**
- * ControlRoom — The house on one page on a computer (≥ 1280 px): lights, temperatures, energy and
- * its 12 months, cameras, devices, the cat, the alarm and the living room's air conditioner, and
- * the latest alerts. Every block is the one of a phone screen, side by side.
+ * ControlRoom — The house on one page on a computer (≥ 1280 px): lights, temperatures and their
+ * 24 h, the forecast, energy (30 days, 12 months), cameras and detections, devices, the cat, the
+ * alarm and every air conditioner, and the latest alerts. Every block is the one of a phone screen, side by side.
  */
+import { useMemo } from 'react';
 import { format, parseISO } from 'date-fns';
 import { fr } from 'date-fns/locale';
 
 import { BarStrip } from '../../components/kit/BarStrip';
 import { Surface } from '../../components/kit/Surface';
 import { Switch } from '../../components/kit/Switch';
+import { Sparkline } from '../../components/ui/Sparkline';
 import { useUserProfile } from '../../context/UserContext';
 import { useCatFeed } from '../../hooks/petkit/useCatFeed';
 import { useAlertNotifications } from '../../hooks/useAlertNotifications';
@@ -17,10 +19,16 @@ import { useAlarmControl } from '../../hooks/useAlarmControl';
 import { useDevices } from '../../hooks/useDevices';
 import { useElectricityStats } from '../../hooks/useElectricityStats';
 import { useEnedisData } from '../../hooks/useEnedisData';
+import { useHABatchHistory } from '../../hooks/useHABatchHistory';
 import { useHAData } from '../../hooks/useHAData';
 import { useHouseTemperatures } from '../../hooks/useHouseTemperatures';
 import { useNow } from '../../hooks/useNow';
 import { useRoomLights } from '../../hooks/useRoomLights';
+import { useWeatherForecast } from '../../hooks/useWeatherForecast';
+import { useWidgetPreferences } from '../../context/WidgetPreferencesContext';
+import { hourlyReadings } from '../../lib/hourly-readings';
+import { translateCondition } from '../../lib/labels';
+import type { HAState } from '../../services/api';
 import { alertHref } from '../../lib/alert-notifications';
 import { homeHeadline } from '../../lib/home-status';
 import { climateOfRoom } from '../../lib/room-climate';
@@ -39,7 +47,7 @@ import {
 } from './EnergyScreen';
 import { FeedCardView, LightsSection, TemperaturesSection } from './HomeScreen';
 import { ClimateBlock } from './RoomScreen';
-import { AlarmBlock, CamerasSection } from './SecurityScreen';
+import { AlarmBlock, CamerasSection, DetectionsBlock } from './SecurityScreen';
 
 /** One supply on one line: last day read and its change against the day before. */
 const SupplyRow = ({
@@ -54,20 +62,31 @@ const SupplyRow = ({
   decimals: number;
 }) => {
   const last = figures.summary?.lastDay;
+  const month = figures.month;
   return (
-    <div className="flex items-baseline justify-between gap-3 border-t border-line py-2.5 first:border-t-0">
-      <span className="font-semibold">{label}</span>
-      <span className="text-right">
-        <span className="block font-bold">
-          {last ? `${formatNumber(last.value, decimals)} ${unit}` : '—'}
-        </span>
-        {last && (
-          <span className="block text-xs text-muted">
-            {format(parseISO(last.date.slice(0, 10)), 'd MMM', { locale: fr })}
-            {changeText(last.change, 'la veille') && `, ${changeText(last.change, 'la veille')}`}
+    <div className="border-t border-line py-2.5 first:border-t-0">
+      <div className="flex items-baseline justify-between gap-3">
+        <span className="font-semibold">{label}</span>
+        <span className="text-right">
+          <span className="block font-bold">
+            {last ? `${formatNumber(last.value, decimals)} ${unit}` : '—'}
           </span>
-        )}
-      </span>
+          {last && (
+            <span className="block text-xs text-muted">
+              {format(parseISO(last.date.slice(0, 10)), 'd MMM', { locale: fr })}
+              {changeText(last.change, 'la veille') && `, ${changeText(last.change, 'la veille')}`}
+            </span>
+          )}
+        </span>
+      </div>
+      {month && (
+        <BarStrip
+          values={month.last30}
+          highlightLast
+          label={`${label} par jour sur 30 jours`}
+          className="mt-2 h-8"
+        />
+      )}
     </div>
   );
 };
@@ -78,7 +97,7 @@ const ElectricityRow = () => (
 const GasRow = () => <SupplyRow label="Gaz" figures={useGasSupply()} unit="kWh" decimals={1} />;
 const WaterRow = () => <SupplyRow label="Eau" figures={useWaterSupply()} unit="L" decimals={0} />;
 
-/** Last day of each meter the user sees, and the way to the history. */
+/** Last day and 30 days of each meter the user sees, and the way to the history. */
 const EnergyBlock = ({ visibleWidgets }: { visibleWidgets: ReadonlySet<string> }) => (
   <Surface
     title="Énergie"
@@ -229,12 +248,94 @@ const CatBlock = ({ visibleWidgets }: { visibleWidgets: ReadonlySet<string> }) =
   );
 };
 
-/** The living room's air conditioner, when the living room has one. */
-const LivingClimate = () => {
+/** Every air conditioner of a room shown (the spa's thermostat and hidden rooms left out). */
+const ClimatesBlock = () => {
   const { data } = useHAData();
-  const { living } = useHouseTemperatures();
-  const entity = living && data ? climateOfRoom(data.all, data.metadata, living.area) : null;
-  return entity ? <ClimateBlock entity={entity} /> : null;
+  const { isRoomHidden } = useWidgetPreferences();
+  const climates = useMemo(() => {
+    if (!data) return [];
+    const areas = [...new Set(Object.values(data.metadata).map((meta) => meta.area))].filter(
+      (area) => area && !isRoomHidden(area),
+    );
+    return areas.flatMap((area) => {
+      const entity = climateOfRoom(data.all, data.metadata, area);
+      return entity ? [{ area, entity }] : [];
+    });
+  }, [data, isRoomHidden]);
+  return climates.map(({ area, entity }) => (
+    <ClimateBlock key={entity.entity_id} entity={entity} title={`Clim ${area.toLowerCase()}`} />
+  ));
+};
+
+/** Each indoor sensor over the last 24 h (with the history right, like the room screen). */
+const TemperatureCurves = () => {
+  const { canAccessHistory } = useUserProfile();
+  const { indoor } = useHouseTemperatures();
+  const now = useNow();
+  const ids = useMemo(() => indoor.map((row) => row.tempId), [indoor]);
+  const { data: history } = useHABatchHistory({
+    entityIds: ids,
+    hours: 24,
+    enabled: canAccessHistory && ids.length > 0,
+  });
+  const rows = indoor
+    .map((row) => ({ row, values: hourlyReadings(history?.[row.tempId], now) }))
+    .filter(({ values }) => values.length > 1);
+  if (rows.length === 0) return null;
+  return (
+    <Surface title="24 heures" data-testid="control-curves">
+      <div className="grid grid-cols-2 gap-x-6 gap-y-3">
+        {rows.map(({ row, values }) => (
+          <div key={row.tempId} className="flex items-center gap-3">
+            <span className="w-28 truncate text-sm">{row.name}</span>
+            <Sparkline values={values} endDot className="h-8 flex-1 text-accent" />
+            <span className="w-16 text-right text-sm whitespace-nowrap text-muted tabular-nums">
+              {Math.round(Math.min(...values))}–{Math.round(Math.max(...values))}°
+            </span>
+          </div>
+        ))}
+      </div>
+    </Surface>
+  );
+};
+
+const FORECAST_DAYS = 4;
+
+/** The next four days of the weather service. */
+const ForecastBlock = () => {
+  const { data } = useHAData();
+  const weather = data?.weather[0];
+  const { data: forecast } = useWeatherForecast(
+    weather ?? ({ entity_id: 'weather.none', attributes: {} } as HAState),
+    'daily',
+    !!weather,
+  );
+  const days = (forecast ?? [])
+    .slice(1, FORECAST_DAYS + 1)
+    .filter((day) => !Number.isNaN(Date.parse(day.datetime)));
+  if (days.length === 0) return null;
+  return (
+    <Surface title="Prévisions" data-testid="control-forecast">
+      <div className="grid grid-cols-4 gap-2 text-center">
+        {days.map((day) => (
+          <div key={day.datetime} className="flex flex-col gap-0.5">
+            <span className="text-[13px] text-muted first-letter:uppercase">
+              {format(new Date(day.datetime), 'EEE', { locale: fr })}
+            </span>
+            <span className="font-bold">
+              {day.temperature !== undefined ? `${Math.round(day.temperature)}°` : '—'}
+              {day.templow !== undefined && (
+                <span className="font-normal text-muted"> {Math.round(day.templow)}°</span>
+              )}
+            </span>
+            <span className="truncate text-xs text-muted">
+              {day.condition ? translateCondition(day.condition) : ''}
+            </span>
+          </div>
+        ))}
+      </div>
+    </Surface>
+  );
 };
 
 /** The five latest alerts, each opening its screen. */
@@ -316,9 +417,19 @@ export const ControlRoom = ({ visibleWidgets }: { visibleWidgets: ReadonlySet<st
               <TemperaturesSection showWeather={has('weather')} />
             </BlockBoundary>
           )}
+          {has('temperature') && (
+            <BlockBoundary name="24 heures">
+              <TemperatureCurves />
+            </BlockBoundary>
+          )}
           {has('arlo') && (
             <BlockBoundary name="Caméras">
               <CamerasSection />
+            </BlockBoundary>
+          )}
+          {has('arlo') && (
+            <BlockBoundary name="Détections">
+              <DetectionsBlock />
             </BlockBoundary>
           )}
           {(devices || has('electricity')) && (
@@ -346,10 +457,15 @@ export const ControlRoom = ({ visibleWidgets }: { visibleWidgets: ReadonlySet<st
               )}
               {has('climate') && (
                 <BlockBoundary name="Climatisation">
-                  <LivingClimate />
+                  <ClimatesBlock />
                 </BlockBoundary>
               )}
             </div>
+          )}
+          {has('weather') && (
+            <BlockBoundary name="Prévisions">
+              <ForecastBlock />
+            </BlockBoundary>
           )}
           {energy && (
             <BlockBoundary name="Énergie">

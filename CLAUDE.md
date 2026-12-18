@@ -133,6 +133,11 @@ lint-staged (`eslint --fix`, `prettier --write` sur les fichiers indexés).
 - Permissions : `canAccessHistory` / `canAccessCameras` sont calculés dans `UserContext` par
   `hasPermission` (`src/utils/permissions.ts`), qui reproduit la règle du back (drapeau du groupe ou
   groupe admin). `useAccess` en tire les blocs, onglets et écrans visibles.
+  `canControlAlarm` reproduit `canCallHAService` du back pour l'alarme (admin, ou groupe `user`
+  avec `alarm_control` ; jamais `children`) : sans lui, l'alarme se montre sans commandes, car
+  le back enverrait un 403. Un bloc qui plante au rendu (date invalide du back) est remplacé par
+  « indisponible » (`BlockBoundary`, autour de chaque écran et de chaque bloc de Maison et de la
+  salle de contrôle), jamais l'écran entier.
 - Tests unitaires (Vitest + Testing Library + MSW, `src/**/*.test.ts(x)`) : le réseau passe par
   MSW (`src/test/msw-server.ts`, toute requête non gérée échoue) et `VITE_API_URL` vaut un hôte
   `.invalid`. Seuils de couverture bloquants dans `vitest.config.mts` (80 % par fichier, 95 % sur les
@@ -229,6 +234,10 @@ Le back, les services, hooks de données, permissions et le cache n'ont pas boug
   échec. Alarme : un appui = absence (`alarm_arm_away`) ou coupée ; la Nuit est sur Sécurité.
 - Sur ordinateur (≥ 1280 px), **toutes les informations sur une seule page** (`ControlRoom`), avec
   les mêmes blocs que le mobile ; un bloc sans droit ou masqué disparaît.
+  Elle montre aussi ce que le téléphone garde sur ses écrans : 30 jours par compteur, courbes 24 h
+  des capteurs intérieurs, détections des caméras, prévisions à 4 jours, toutes les clims.
+- Alarme déclenchée ou en délai d'entrée : en rouge, et la phrase d'accueil le dit ; injoignable :
+  « Indisponible », sans commandes.
 - Pièces et capteurs masqués exclus partout : jauges, « Tout éteindre » (n'agit que sur les pièces
   visibles), températures, courbes, historique. Le code de sélection est partagé, pas dupliqué
   (`lib/temperature-sensors.ts`, `lib/printer.ts`, `lib/arlo.ts`, `lib/comfort.ts`,

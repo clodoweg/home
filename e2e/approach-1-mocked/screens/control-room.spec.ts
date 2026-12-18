@@ -29,9 +29,14 @@ test.describe('Salle de contrôle', () => {
       'control-cat',
       'control-alarm',
       'control-alerts',
+      'control-curves',
+      'control-forecast',
+      'security-detections',
     ]) {
       await expect(room.getByTestId(id)).toBeVisible();
     }
+    // Every air conditioner (salon and chambre), never the spa's thermostat.
+    await expect(room.getByTestId('room-climate')).toHaveCount(2);
 
     await room
       .getByTestId('home-lights')
@@ -63,5 +68,7 @@ test.describe('Salle de contrôle', () => {
     await expect(page.getByTestId('control-energy')).toHaveCount(0);
     await expect(page.getByTestId('control-year')).toHaveCount(0);
     await expect(page.getByTestId('control-alerts')).toHaveCount(0);
+    await expect(page.getByTestId('control-curves')).toHaveCount(0);
+    await expect(page.getByTestId('security-detections')).toHaveCount(0);
   });
 });

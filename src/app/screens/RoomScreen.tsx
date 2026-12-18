@@ -79,8 +79,19 @@ const TemperatureBlock = ({ row, name }: { row: TemperatureSensorRow; name: stri
   );
 };
 
-/** The room's air conditioner: set temperature and mode. */
-export const ClimateBlock = ({ entity }: { entity: HAState }) => {
+/**
+ * The room's air conditioner: set temperature and mode.
+ *
+ * @param props - The `climate` entity, and the block title (the room's name on the control room).
+ * @returns The block.
+ */
+export const ClimateBlock = ({
+  entity,
+  title = 'Climatisation',
+}: {
+  entity: HAState;
+  title?: string;
+}) => {
   const { performAction } = useHAState();
   const attributes = entity.attributes;
   const unavailable = entity.state === 'unavailable' || entity.state === 'unknown';
@@ -91,7 +102,7 @@ export const ClimateBlock = ({ entity }: { entity: HAState }) => {
 
   return (
     <Surface
-      title="Climatisation"
+      title={title}
       data-testid="room-climate"
       action={
         <span className="text-[13px] text-muted">

@@ -166,7 +166,7 @@ export const CamerasSection = () => {
 };
 
 /** Motion detections of the cameras on each of the last 7 days (counted every night). */
-const DetectionsBlock = () => {
+export const DetectionsBlock = () => {
   const now = useNow();
   const period = useMemo<Period>(() => {
     const end = new Date(now);
