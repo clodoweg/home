@@ -18,6 +18,10 @@ test.describe('Écran Pièce', () => {
 
     await expect(page.getByRole('heading', { level: 1, name: 'Salon' })).toBeVisible();
     await expect(page.getByTestId('room-temperature')).toContainText('°');
+    // 24 h of temperature and humidity, each with its axis.
+    const chart = page.getByTestId('room-climate-chart');
+    await expect(chart.getByRole('img', { name: /Température sur 24 heures/ })).toBeVisible();
+    await expect(chart.getByRole('img', { name: /Humidité sur 24 heures/ })).toBeVisible();
     await expect(page.getByTestId('room-climate')).toBeVisible();
 
     // 200/255 = 78 % : « + » demande 88 %.

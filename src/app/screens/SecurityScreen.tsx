@@ -14,7 +14,13 @@ import { SecureImage } from '../../components/ui/SecureImage';
 import { useUserProfile } from '../../context/UserContext';
 import { useDailyUsage } from '../../hooks/history/useHistoryData';
 import { useAlarmControl } from '../../hooks/useAlarmControl';
-import { useAlarmHistory, type AlarmStep } from '../../hooks/useAlarmHistory';
+import {
+  alarmLevel,
+  alarmSegments,
+  useAlarmHistory,
+  type AlarmStep,
+} from '../../hooks/useAlarmHistory';
+import type { HAState } from '../../services/api';
 import { useCameras } from '../../hooks/useCameras';
 import { useNow } from '../../hooks/useNow';
 import type { AlarmMode, AlarmStatus } from '../../lib/alarm-modes';
@@ -53,13 +59,22 @@ const DETECTION_DAYS = 7;
 
 /**
  * The alarm: its mode (or alert) in big, the three modes when the user may change them, and
- * today's changes when history is allowed.
+ * with the history right its last 24 h as a band and the list of changes.
  */
 export const AlarmBlock = () => {
   const { canAccessHistory } = useUserProfile();
   const { alarm, mode, status, canControl, setMode } = useAlarmControl();
-  const { data: steps } = useAlarmHistory(alarm?.entity_id ?? '', canAccessHistory && !!alarm);
-  const changes = useMemo(() => changesOf(steps ?? []).reverse(), [steps]);
+  const { data: history } = useAlarmHistory(alarm?.entity_id ?? '', canAccessHistory && !!alarm);
+  // The history is read every 5 min, the state every 30 s: end it on the state shown now.
+  const steps = useMemo(() => withCurrentState(history, alarm), [history, alarm]);
+  // The first step is the state at the window start, not a change: the band shows it.
+  const changes = useMemo(
+    () =>
+      changesOf(steps ?? [])
+        .slice(1)
+        .reverse(),
+    [steps],
+  );
   if (!alarm) return null;
   const armed = mode !== 'off' && status === 'normal';
   const text = status === 'normal' ? MODE_TEXT[mode] : STATUS_TEXT[status];
@@ -95,9 +110,11 @@ export const AlarmBlock = () => {
           }
         />
       )}
-      {changes.length > 0 && (
+      {steps && steps.length > 0 && <AlarmTimeline steps={steps} />}
+      {steps && steps.length > 0 && (
         <ul data-testid="security-journal" className="flex flex-col gap-1 text-sm">
-          {changes.slice(0, 4).map((step) => (
+          {changes.length === 0 && <li className="opacity-70">Aucun changement en 24 h.</li>}
+          {changes.slice(0, JOURNAL_SIZE).map((step) => (
             <li key={step.timestamp} className="flex gap-3">
               <span className="w-12 tabular-nums opacity-70">
                 {format(step.timestamp, 'HH:mm')}
@@ -108,6 +125,72 @@ export const AlarmBlock = () => {
         </ul>
       )}
     </section>
+  );
+};
+
+const JOURNAL_SIZE = 8;
+
+/** The history, ending on the alarm's current state when the history has not caught up yet. */
+function withCurrentState(history: AlarmStep[] | undefined, alarm: HAState | undefined) {
+  if (!history || !alarm) return history;
+  const level = alarmLevel(alarm.state);
+  if (history.at(-1)?.state === level) return history;
+  // A change just made (optimistic) keeps the old last_changed: it happened now.
+  const changedAt = Date.parse(alarm.last_changed ?? '');
+  const timestamp = changedAt > (history.at(-1)?.timestamp ?? 0) ? changedAt : Date.now();
+  return [...history, { timestamp, state: level }];
+}
+
+/** Look of each level on the band (it sits on the alarm card, so it follows its text colour). */
+const LEVEL_CLASS: Record<number, string> = {
+  3: 'bg-danger ring-1 ring-current',
+  2: 'bg-current opacity-60',
+  1: 'bg-current',
+  0: 'bg-current opacity-15',
+  [-1]: 'bg-transparent',
+};
+
+const LEGEND = [
+  { level: 1, label: 'Absence' },
+  { level: 2, label: 'Nuit' },
+  { level: 0, label: 'Coupée' },
+] as const;
+
+/** The alarm's last 24 h as one band, a stretch per mode. */
+const AlarmTimeline = ({ steps }: { steps: AlarmStep[] }) => {
+  const now = useNow();
+  const segments = alarmSegments(steps, now);
+  const summary = segments
+    .map((segment) => `${STEP_TEXT[segment.state]} à ${format(segment.start, 'HH:mm')}`)
+    .join(', ');
+  return (
+    <div data-testid="security-timeline" className="flex flex-col gap-1.5">
+      <div
+        role="img"
+        aria-label={`Alarme sur 24 heures : ${summary}`}
+        className="flex h-3 gap-0.5 overflow-hidden rounded-full"
+      >
+        {segments.map((segment) => (
+          <span
+            key={segment.start}
+            className={cn('h-full rounded-full', LEVEL_CLASS[segment.state])}
+            style={{ flexGrow: segment.end - segment.start }}
+          />
+        ))}
+      </div>
+      <div className="flex justify-between text-xs whitespace-nowrap opacity-70" aria-hidden="true">
+        <span>il y a 24 h</span>
+        <span>maintenant</span>
+      </div>
+      <div className="flex gap-3 text-xs opacity-70" aria-hidden="true">
+        {LEGEND.map(({ level, label }) => (
+          <span key={level} className="flex items-center gap-1">
+            <span className={cn('size-2 rounded-full', LEVEL_CLASS[level])} />
+            {label}
+          </span>
+        ))}
+      </div>
+    </div>
   );
 };
 

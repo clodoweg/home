@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { API_URL } from '../services/client';
 import { server } from '../test/msw-server';
 import { createQueryWrapper, createTestQueryClient } from '../test/query-wrapper';
-import { alarmLevel, useAlarmHistory } from './useAlarmHistory';
+import { alarmLevel, alarmSegments, useAlarmHistory } from './useAlarmHistory';
 
 const profile = vi.hoisted(() => ({ token: 'jwt' as string | null }));
 
@@ -74,5 +74,31 @@ describe('useAlarmHistory', () => {
 
     expect(result.current.fetchStatus).toBe('idle');
     expect(requested).not.toHaveBeenCalled();
+  });
+});
+
+describe('alarmSegments', () => {
+  const H = 3_600_000;
+  const NOW = 100 * H;
+
+  it('stretches the first state to the window start, merges repeats and ends now', () => {
+    const segments = alarmSegments(
+      [
+        { timestamp: 70 * H, state: 0 },
+        { timestamp: 80 * H, state: 1 },
+        { timestamp: 81 * H, state: 1 },
+        { timestamp: 95 * H, state: 3 },
+      ],
+      NOW,
+    );
+    expect(segments).toEqual([
+      { start: 76 * H, end: 80 * H, state: 0 },
+      { start: 80 * H, end: 95 * H, state: 1 },
+      { start: 95 * H, end: NOW, state: 3 },
+    ]);
+  });
+
+  it('gives nothing without steps', () => {
+    expect(alarmSegments([], NOW)).toEqual([]);
   });
 });

@@ -21,20 +21,21 @@ Alertes, Réglages), plus une **salle de contrôle** sur ordinateur : jamais par
 Toutes les couleurs passent par les tokens de `global.css` (`@theme`, valeurs par thème dans
 `:root` et `.dark`, variables `--pc-*`). Aucune couleur en dur dans un composant.
 
-| Token      | Clair     | Sombre    | Usage                                                     |
-| :--------- | :-------- | :-------- | :-------------------------------------------------------- |
-| `canvas`   | `#EDEEF0` | `#121419` | fond de l'appli                                           |
-| `surface`  | `#FFFFFF` | `#1D2027` | blocs, lignes                                             |
-| `ink`      | `#16181D` | `#ECEEF2` | texte ; fond des éléments inversés (alarme armée, bouton) |
-| `muted`    | `#5B6270` | `#A1A8B4` | texte secondaire, légendes                                |
-| `line`     | `#DADDE2` | `#2A2E36` | filets, bordures, squelettes                              |
-| `gauge`    | `#FBD38D` | `#7A5A1E` | jauge d'une lumière allumée (remplit selon l'intensité)   |
-| `accent`   | `#3B6FD9` | `#7EA6F2` | seul accent : liens, données, interrupteurs actifs        |
-| `data`     | `#C9CED8` | `#3A3F49` | barres et courbes hors dernier point, « un an plus tôt »  |
-| `comfort`  | `#EEF1F5` | `#262A32` | bande de la zone de confort                               |
-| `success`  | `#D7EFDF` | `#1F4630` | fond d'un état bon (ration servie, heures de confort)     |
-| `danger`   | `#B42318` | `#F97066` | erreur, alerte, bouton destructif                         |
-| `selected` | `#E3E8F4` | `#2B3550` | option choisie d'un `Segmented`                           |
+| Token      | Clair     | Sombre    | Usage                                                              |
+| :--------- | :-------- | :-------- | :----------------------------------------------------------------- |
+| `canvas`   | `#EDEEF0` | `#121419` | fond de l'appli                                                    |
+| `surface`  | `#FFFFFF` | `#1D2027` | blocs, lignes                                                      |
+| `ink`      | `#16181D` | `#ECEEF2` | texte ; fond des éléments inversés (alarme armée, bouton)          |
+| `muted`    | `#5B6270` | `#A1A8B4` | texte secondaire, légendes                                         |
+| `line`     | `#DADDE2` | `#2A2E36` | filets, bordures, squelettes                                       |
+| `gauge`    | `#FBD38D` | `#7A5A1E` | jauge d'une lumière allumée (remplit selon l'intensité)            |
+| `accent`   | `#3B6FD9` | `#7EA6F2` | seul accent : liens, données, interrupteurs actifs                 |
+| `data`     | `#C9CED8` | `#3A3F49` | barres et courbes hors dernier point, « un an plus tôt »           |
+| `comfort`  | `#EEF1F5` | `#262A32` | bande de la zone de confort                                        |
+| `success`  | `#D7EFDF` | `#1F4630` | fond d'un état bon (ration servie, heures de confort)              |
+| `danger`   | `#B42318` | `#F97066` | erreur, alerte, bouton destructif                                  |
+| `selected` | `#E3E8F4` | `#2B3550` | option choisie d'un `Segmented`                                    |
+| `humidity` | `#0B8A73` | `#2FC4A5` | courbe d'humidité (`ClimateChart`), la température est en `accent` |
 
 - Le texte garde `ink` ou `muted`, jamais la couleur d'une série.
 - Élément inversé (alarme armée, bouton principal) : `bg-ink text-surface`.
