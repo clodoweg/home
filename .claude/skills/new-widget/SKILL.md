@@ -1,70 +1,53 @@
 ---
 name: new-widget
-description: Ajoute un nouveau widget au tableau de bord (composant, enregistrement, préférences, permissions, sélecteurs et test E2E mocké). À utiliser quand on crée un widget ou qu'on l'expose sur le dashboard.
-argument-hint: '<id-du-widget> [description]'
+description: Ajoute un nouveau bloc (appareil, donnée, contrôle) à l'interface « Pièces » : données, écran, salle de contrôle, préférences, droits et tests E2E mockés. À utiliser quand on expose une nouvelle chose de la maison dans l'appli.
+argument-hint: '<id> [description]'
 ---
 
-# Ajouter un widget au dashboard
+# Ajouter un bloc à l'interface
 
-Widget demandé : $ARGUMENTS. Choisis un `id` en snake_case (ex. `bambu_lab`) ; il sert de clé partout.
+Bloc demandé : $ARGUMENTS. Choisis un `id` en snake_case (ex. `bambu_lab`) : c'est la clé des
+préférences (`hiddenWidgets`) et des droits, gardée sous le nom historique de « widget ».
 
-## 1. Composant
+## 1. Données
 
-- Crée `src/components/widgets/<Nom>Widget.tsx` (ou dans le sous-dossier du domaine : `lights/`,
-  `petkit/`, `spa/`…), enveloppé dans `<BaseWidget id="<id>" …>`. Sans prop `testID`, BaseWidget
-  rend `data-testid="widget-<id>"` : ne passe `testID` que si tu as une raison de dévier.
-- Données : un hook par domaine dans `src/hooks/` (`createTokenQuery` ou `useQuery`, clé ajoutée à
-  `src/lib/query-keys.ts`, calculs dans le hook ou un module pur, pas dans le composant). Une route
-  back nécessaire → client `request<T>()` dans `src/services/<domaine>.ts` (route vérifiée dans
-  `../home-back`, mock E2E ajouté).
-- Une donnée affichée seulement dans le corps du widget ne se charge que widget déplié
-  (`!useWidgetPreferences().isCollapsed('<id>')` dans `enabled`) ; l'en-tête replié doit rester
-  juste sans elle.
-- Graphiques par `src/components/ui/LazyCharts.tsx`, animations par `m` de `motion/react`.
+- Un hook par domaine dans `src/hooks/` (`createTokenQuery` ou `useQuery`, clé ajoutée à
+  `src/lib/query-keys.ts`, calculs dans le hook ou un module pur de `src/lib/`, pas dans le
+  composant). Une route back nécessaire → client `request<T>()` dans `src/services/<domaine>.ts`
+  (route vérifiée dans `../home-back`, mock E2E ajouté). Une action HA nouvelle → service ajouté à
+  `DASHBOARD_ACTIONS` du back dans le même changement.
 - `entity_id` Home Assistant fixes dans `src/constants/entities.ts`.
-- Gère chargement (`Skeleton`), absence de données et erreur. Composant `memo`, en-tête de fichier et
-  JSDoc sur les exports (`.claude/rules/code-comments.md`).
+- Écriture : mise à jour optimiste, retour en arrière et toast en cas d'échec
+  (`.claude/rules/data-hooks.md`).
 
-## 2. Enregistrement
+## 2. Accès et préférences
 
-1. `src/hooks/useDashboardWidgets.tsx` : ajoute l'entrée `<id>: (<WidgetErrorBoundary widgetName="…"><…/></WidgetErrorBoundary>)`.
-   Si le widget dépend d'un droit, renvoie `null` quand `stableRights.history` / `stableRights.cameras`
-   est faux (voir `electricity` ou `arlo`). S'il reçoit des entités Home Assistant, passe-lui
-   **seulement les siennes**, filtrées puis stabilisées par `useStableValue` (voir `arloEntities`),
-   jamais `all` : sinon il se re-rend à chaque poll. Ajoute-les au tableau de dépendances du `useMemo`.
-   Un callback passé au widget doit être stable.
-2. `src/context/WidgetPreferencesContext.tsx` : ajoute `<id>` dans `DEFAULT_ORDER`. Les ordres déjà
-   sauvegardés côté back sont complétés automatiquement par les clés manquantes.
-3. `src/constants/widgets.ts` : ajoute l'entrée `WIDGET_CONFIG` (`title`, `icon` lucide, `tone` : le
-   ton de son domaine).
-4. `src/constants/sections.ts` : ajoute `<id>` aux `widgets` de sa section (un test vérifie que chaque
-   widget est dans une section, et une seule). Ajoute sa tuile d'accueil dans
-   `src/screens/HomeOverview.tsx` (données dérivées dans `src/lib/home-summary.ts`).
+1. `src/app/useAccess.ts` : ajoute `<id>` à `WIDGET_IDS` ; s'il dépend d'un droit ou de ce que HA
+   remonte, ajoute la règle dans `allowed`. S'il doit faire apparaître un onglet, complète
+   `visibleTabs` (`src/app/routes.ts`).
+2. `src/app/screens/SettingsScreen.tsx` : son libellé dans `WIDGET_LABELS` (liste « Blocs
+   affichés »).
 
-## 3. Tests unitaires
+## 3. Interface
 
-Le hook de données (et toute logique pure extraite) a ses tests Vitest dans le même dossier
-(`<hook>.test.ts(x)`, réseau par MSW) : les seuils de couverture de `src/hooks/**` sont bloquants.
-Voir `.claude/rules/unit-tests.md`.
+- Le bloc vit dans l'écran de son domaine (`src/app/screens/<Écran>.tsx`), affiché seulement si
+  `visibleWidgets.has('<id>')`, construit avec le kit (`src/components/kit/` : `Surface`, `Switch`,
+  `Stepper`, `Segmented`, `BarStrip`…) et les tokens de `STYLE-GUIDE.md`.
+- Exporte-le et ajoute-le à `src/app/screens/ControlRoom.tsx` : sur ordinateur, toutes les
+  informations tiennent sur une page.
+- Chargement (`Skeleton` à la forme finale), absence de données (« Indisponible ») et erreur.
+  `data-testid` sur le bloc (`<écran>-<id>`). En-tête de fichier et JSDoc
+  (`.claude/rules/code-comments.md`).
 
-## 4. Tests E2E (mocked)
+## 4. Tests
 
-1. `e2e/helpers/widget-selectors.ts` : ajoute `<id>: '[data-testid="widget-<id>"]'` dans `WIDGET` et
-   sa section dans `WIDGET_SECTION`.
-2. Données mock :
-   - widget fondé sur des entités Home Assistant : ajoute-les dans `e2e/fixtures/mock-data/ha-states.ts`
-     (un tableau `<ID>_STATES`, inclus dans `ALL_HA_STATES`) ;
-   - widget fondé sur une route dédiée : fichier `e2e/fixtures/mock-data/<source>-data.ts` (cas nominal
-     - cas vide).
-3. Si le widget appelle une route : ajoute-la dans `mockAllApis` (`e2e/fixtures/api-mocks.ts`) avec une
-   option pour surcharger les données ; glob terminé par `**` si la route a des query params.
-4. Optionnel : `e2e/fixtures/users.ts`, ajoute `<id>` dans `widgetOrder` pour fixer sa position (un
-   widget absent est de toute façon ajouté en fin de liste).
-5. Crée `e2e/approach-1-mocked/widgets/<id>.spec.ts` : `bypassClerkAuth(page, ADMIN_PROFILE)`,
-   `mockAllApis(page, {...})`, `page.goto('/#<section>')`, `waitForDashboardReady(page)`, puis visibilité,
-   contenu et cas vide. Inspire-toi d'un spec existant du même dossier.
-6. Permissions : mets à jour `e2e/approach-1-mocked/permissions/*-view.spec.ts` pour que chaque profil
-   voie ou ne voie pas le widget selon ses droits.
+- Unitaires : le hook et la logique pure, dans le même dossier (MSW, seuils de couverture
+  bloquants : `.claude/rules/unit-tests.md`).
+- E2E : données dans `e2e/fixtures/mock-data/` (entités HA dans `ha-states.ts`, incluses dans
+  `ALL_HA_STATES` ; route dédiée dans `mockAllApis`, glob terminé par `**`). Un `test()` dans
+  `e2e/approach-1-mocked/screens/<écran>.spec.ts` (visibilité, contenu, action : l'appel exact reçu
+  par le mock, cas vide) et le bloc dans `control-room.spec.ts`. Droits :
+  `e2e/approach-1-mocked/permissions/*-view.spec.ts`.
 
 ## 5. Vérification
 

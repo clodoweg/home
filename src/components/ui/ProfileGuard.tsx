@@ -19,21 +19,21 @@ interface ProfileGuardProps {
  * @returns The guarded subtree.
  */
 export const ProfileGuard = ({ loading, error, onRetry }: ProfileGuardProps) => (
-  <div className="flex flex-1 flex-col items-center justify-center bg-background p-6">
+  <div className="flex flex-1 flex-col items-center justify-center bg-canvas p-6">
     {loading ? (
       <>
-        <Loader2 size={40} className="mb-4 animate-spin text-primary" />
-        <p className="font-medium text-muted-foreground">Checking permissions...</p>
+        <Loader2 size={40} className="mb-4 animate-spin text-accent" />
+        <p className="font-medium text-muted">Checking permissions...</p>
       </>
     ) : (
       <>
-        <div className="mb-6 flex size-16 items-center justify-center rounded-full bg-destructive/10">
-          <X size={32} className="text-destructive" />
+        <div className="mb-6 flex size-16 items-center justify-center rounded-full bg-danger/10">
+          <X size={32} className="text-danger" />
         </div>
-        <h2 className="mb-2 text-center font-display text-2xl font-bold text-foreground">
+        <h2 className="mb-2 text-center font-display text-2xl font-bold text-ink">
           Erreur de profil
         </h2>
-        <p className="mb-8 text-center font-medium text-muted-foreground">{error}</p>
+        <p className="mb-8 text-center font-medium text-muted">{error}</p>
         <Button
           label="Réessayer"
           onClick={onRetry}

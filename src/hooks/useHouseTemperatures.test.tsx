@@ -56,4 +56,14 @@ describe('useHouseTemperatures', () => {
     expect(result.current.living?.area).toBe('Bureau');
     hidden.sensors = [];
   });
+
+  it('has nothing to show before Home Assistant answers', () => {
+    const client = createTestQueryClient();
+    client.setQueryData(['ha', 'metadata'], {});
+    client.setQueryDefaults(['ha', 'states'], { queryFn: () => new Promise<never>(() => {}) });
+    const { result } = renderHook(() => useHouseTemperatures(), {
+      wrapper: createQueryWrapper(client),
+    });
+    expect(result.current).toEqual({ indoor: [], outdoor: null, living: null });
+  });
 });

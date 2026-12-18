@@ -26,7 +26,7 @@ const formatDegrees = (value: number, decimals = 1) =>
   `${value.toLocaleString('fr-FR', { maximumFractionDigits: decimals })}°`;
 
 /** Big alarm button: one tap turns it on (away) or off. */
-export const AlarmButton = () => {
+const AlarmButton = () => {
   const { alarm, mode, setMode } = useAlarmControl();
   if (!alarm) return null;
   const armed = mode !== 'off';

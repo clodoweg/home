@@ -18,8 +18,8 @@ export const queryClient = new QueryClient({
       gcTime: 7 * 24 * 60 * 60 * 1000,
       // Default OFF: au retour de l'app au premier plan, on évite la tempête
       // de refetchs simultanés (HA states + petkit + weather + N historiques).
-      // Le dashboard orchestre lui-même la séquence via un listener visibilitychange
-      // (cf. DashboardScreen), avec ha-states en priorité puis le reste différé.
+      // L'appli orchestre elle-même le rafraîchissement via un listener visibilitychange
+      // (cf. AppShell : requêtes actives et périmées, en arrière-plan).
       refetchOnWindowFocus: false,
       retry: 1,
     },

@@ -13,19 +13,8 @@ import tseslint from 'typescript-eslint';
 // when sonarjs was adopted (November 2026): each file keeps its worst score as a ceiling, so it
 // cannot get worse. Lower or remove an entry when its file is refactored; never raise one.
 const COGNITIVE_COMPLEXITY_BASELINE = {
-  'src/components/ui/TimelineChart.tsx': 19,
-  'src/components/widgets/AlarmWidget.tsx': 22,
-  'src/components/widgets/ArloWidget.tsx': 22,
-  'src/components/widgets/ElectricityWidget.tsx': 24,
-  'src/components/widgets/TemperatureWidget.tsx': 17,
-  'src/components/widgets/WashingMachineWidget.tsx': 44,
-  'src/components/widgets/petkit/FountainWidget.tsx': 39,
-  'src/components/widgets/spa/SpaControls.tsx': 17,
-  'src/components/widgets/washing-machine/labels.ts': 37,
-  'src/hooks/useHAHistory.ts': 23,
+  'src/lib/washer-labels.ts': 37,
   'src/lib/printer.ts': 31,
-  'src/screens/DashboardScreen.tsx': 22,
-  'src/screens/HomeSummaryTiles.tsx': 37,
   'src/app/screens/history/EnergyHistory.tsx': 20,
   'src/services/client.ts': 29,
 };

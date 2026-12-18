@@ -1,8 +1,7 @@
 /** ScreenOutlet — The screen a route names. */
 import type { ReactNode } from 'react';
 
-import type { Route, Screen } from './routes';
-import { PendingScreen } from './screens/PendingScreen';
+import type { Route } from './routes';
 import { CatScreen } from './screens/CatScreen';
 import { ControlRoom } from './screens/ControlRoom';
 import { DevicesScreen } from './screens/DevicesScreen';
@@ -19,18 +18,6 @@ import { HistoryScreen } from './screens/history/HistoryScreen';
 import { useHAData } from '../hooks/useHAData';
 import { useResponsive } from '../hooks/useResponsive';
 import { useUserProfile } from '../context/UserContext';
-
-const TITLES: Record<Screen, string> = {
-  maison: 'Maison',
-  piece: 'Pièce',
-  chat: 'Le chat',
-  securite: 'Sécurité',
-  energie: 'Énergie',
-  historique: 'Historique',
-  appareils: 'Appareils',
-  alertes: 'Alertes',
-  reglages: 'Réglages',
-};
 
 /** History screen with the data it is given today (restyled later). */
 const History = ({ visibleWidgets }: { visibleWidgets: ReadonlySet<string> }) => {
@@ -93,7 +80,5 @@ export const ScreenOutlet = ({
       return <AlertsScreen />;
     case 'reglages':
       return <SettingsScreen />;
-    default:
-      return <PendingScreen title={TITLES[route.screen]} />;
   }
 };

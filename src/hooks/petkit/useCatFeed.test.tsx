@@ -72,4 +72,33 @@ describe('useCatFeed', () => {
     await waitFor(() => expect(result.current.justFed).toBe(true));
     expect(result.current.lastMeal).toBeGreaterThan(at('2026-12-17T21:00:00+01:00') * 1000);
   });
+
+  it('counts the rations of the last 7 days, and leaves out a meal planned later today', () => {
+    const planned = {
+      ...DATA,
+      records: [
+        ...DATA.records,
+        { id: 'c', deviceId: 1, type: 4, time: at('2026-12-17T23:00:00+01:00'), amount1: 1 },
+      ],
+    } as unknown as PetKitData;
+    const client = createTestQueryClient();
+    client.setQueryData(['petkit', 'data'], planned);
+    const { result } = renderHook(() => useCatFeed(), { wrapper: createQueryWrapper(client) });
+
+    expect(result.current.todayMeals).toEqual([at('2026-12-17T18:00:00+01:00') * 1000]);
+    expect(result.current.lastWeek).toHaveLength(7);
+    expect(result.current.lastWeek.at(-1)).toBe(2);
+    expect(result.current.hasRecords).toBe(true);
+  });
+
+  it('shows the loading shape until Petkit answers, with no device nor meal', () => {
+    server.use(http.get(`${API_URL}/api/petkit`, () => new Promise<never>(() => {})));
+    const client = createTestQueryClient();
+    const { result } = renderHook(() => useCatFeed(), { wrapper: createQueryWrapper(client) });
+
+    expect(result.current.loading).toBe(true);
+    expect(result.current.feeder).toBeUndefined();
+    expect(result.current.lastMeal).toBeNull();
+    expect(result.current.hasRecords).toBe(false);
+  });
 });

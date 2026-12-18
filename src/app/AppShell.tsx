@@ -62,7 +62,7 @@ const useForegroundRefresh = () => {
  */
 export const AppShell = () => {
   const { profileError, refreshProfile, loading: profileLoading } = useUserProfile();
-  const { data: haData, isLoading: haLoading } = useHAData();
+  const { isFirstLoad: haFirstLoad } = useHAData();
   // Started here so that the cat's data is on its way before its screen opens.
   usePetkitData();
   const { unread: unreadAlerts } = useAlertNotifications();
@@ -85,8 +85,8 @@ export const AppShell = () => {
   // screens, then move everything when the data arrives.
   if (isRestoring) return <div className="min-h-screen bg-canvas" />;
 
-  // Only Home Assistant gates the first paint: the Petkit cloud is often slower.
-  if (haLoading && !haData) {
+  // Only Home Assistant gates the first paint (the Petkit cloud is often slower), and only once.
+  if (haFirstLoad) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-canvas">
         <div className="size-10 animate-spin rounded-full border-4 border-line border-t-accent" />

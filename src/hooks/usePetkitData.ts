@@ -22,7 +22,7 @@ export function usePetkitData(autoRefresh: boolean = true) {
     enabled: !!token,
     refetchInterval: autoRefresh ? 120_000 : false,
     refetchIntervalInBackground: false,
-    // Refetch au focus orchestré par DashboardScreen (différé après ha-states)
+    // Refetch au retour au premier plan orchestré par AppShell
     // pour éviter la contention réseau au retour en premier plan.
     refetchOnWindowFocus: false,
     staleTime: 120_000,

@@ -6,10 +6,7 @@ import { mockAllApis } from '../../fixtures/api-mocks';
 import { bypassClerkAuth } from '../../fixtures/auth';
 import { ADMIN_PROFILE, CHILDREN_PROFILE } from '../../fixtures/users';
 import { ALL_HA_STATES } from '../../fixtures/mock-data/ha-states';
-import { waitForDashboardReady } from '../../helpers/assertions';
-
-const roomGauge = (page: import('@playwright/test').Page, room: string) =>
-  page.getByTestId('home-lights').getByRole('button', { name: new RegExp(`^${room}`) });
+import { roomGauge, waitForDashboardReady } from '../../helpers/assertions';
 
 // The phone home (Android PWA); a computer gets the control room (control-room.spec.ts).
 test.use({ viewport: { width: 412, height: 915 } });

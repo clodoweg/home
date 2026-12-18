@@ -10,19 +10,12 @@ import { cn } from '../../lib/utils';
 import type { IconComponent } from '../../types/icon';
 
 const buttonVariants = cva(
-  'inline-flex flex-row items-center justify-center gap-2 rounded-full font-medium transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50',
+  'inline-flex flex-row items-center justify-center gap-2 rounded-full font-medium transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent disabled:pointer-events-none disabled:opacity-50',
   {
     variants: {
       variant: {
-        default: 'bg-primary text-primary-foreground hover:bg-primary/90 active:bg-primary/80',
-        destructive:
-          'bg-destructive text-destructive-foreground hover:bg-destructive/90 active:bg-destructive/80',
-        outline:
-          'border border-border bg-transparent text-foreground hover:bg-secondary active:bg-secondary/80',
-        secondary:
-          'bg-secondary text-secondary-foreground hover:bg-secondary/80 active:bg-secondary/70',
-        ghost: 'bg-transparent text-foreground hover:bg-secondary active:bg-secondary/80',
-        link: 'bg-transparent text-primary underline-offset-4 hover:underline',
+        default: 'bg-ink text-surface hover:bg-ink/90 active:bg-ink/80',
+        destructive: 'bg-danger text-surface hover:bg-danger/90 active:bg-danger/80',
       },
       size: {
         default: 'h-11 px-5 text-sm',
@@ -38,7 +31,7 @@ const buttonVariants = cva(
   },
 );
 
-export interface ButtonProps
+interface ButtonProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement>, VariantProps<typeof buttonVariants> {
   label?: string;
   icon?: IconComponent;
@@ -49,7 +42,7 @@ export interface ButtonProps
 /**
  * Pressable button component with variant, size, icon, and loading state support.
  *
- * @param variant - Visual style (default | destructive | outline | secondary | ghost | link).
+ * @param variant - Visual style (default | destructive).
  * @param size - Touch target size (default | sm | lg | icon).
  * @param label - Text label rendered inside the button.
  * @param icon - Optional Lucide icon rendered before the label.

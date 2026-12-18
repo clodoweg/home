@@ -43,14 +43,12 @@ function AuthGuard({
 
   if (loginError) {
     return (
-      <div className="flex min-h-screen flex-1 items-center justify-center bg-background p-6">
-        <div className="w-full max-w-sm rounded-tile bg-card p-6">
-          <p className="mb-2 text-center font-display text-2xl font-bold text-destructive">
+      <div className="flex min-h-screen flex-1 items-center justify-center bg-canvas p-6">
+        <div className="w-full max-w-sm rounded-block bg-surface p-6">
+          <p className="mb-2 text-center font-display text-2xl font-bold text-danger">
             Accès refusé
           </p>
-          <p className="mb-6 text-center text-base font-medium text-muted-foreground">
-            {loginError}
-          </p>
+          <p className="mb-6 text-center text-base font-medium text-muted">{loginError}</p>
           <Button
             label="Déconnexion"
             variant="destructive"
@@ -74,12 +72,12 @@ function AuthGuard({
 
   if (isWaitingForProfile) {
     return (
-      <div className="mx-auto grid min-h-screen w-full max-w-[1392px] flex-1 grid-cols-2 content-start gap-3 bg-background p-4 md:grid-cols-4 md:gap-4">
+      <div className="mx-auto grid min-h-screen w-full max-w-[1392px] flex-1 grid-cols-2 content-start gap-3 bg-canvas p-4 md:grid-cols-4 md:gap-4">
         <Skeleton className="col-span-full h-11 w-32 rounded-full" />
-        <Skeleton className="col-span-2 h-40 rounded-tile md:h-56" />
-        <Skeleton className="h-40 rounded-tile md:h-56" />
-        <Skeleton className="h-40 rounded-tile md:h-56" />
-        <Skeleton className="col-span-2 h-40 rounded-tile md:h-56" />
+        <Skeleton className="col-span-2 h-40 rounded-block md:h-56" />
+        <Skeleton className="h-40 rounded-block md:h-56" />
+        <Skeleton className="h-40 rounded-block md:h-56" />
+        <Skeleton className="col-span-2 h-40 rounded-block md:h-56" />
       </div>
     );
   }
@@ -195,8 +193,8 @@ export default function App() {
         ) : (
           <ClerkProvider publishableKey={publishableKey!} telemetry={false}>
             <ClerkLoading>
-              <div className="flex min-h-screen flex-1 items-center justify-center bg-background">
-                <div className="size-10 animate-spin rounded-full border-4 border-border border-t-primary" />
+              <div className="flex min-h-screen flex-1 items-center justify-center bg-canvas">
+                <div className="size-10 animate-spin rounded-full border-4 border-line border-t-accent" />
               </div>
             </ClerkLoading>
             <ClerkLoaded>

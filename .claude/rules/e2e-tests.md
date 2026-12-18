@@ -12,9 +12,10 @@ paths:
 - Briques à réutiliser plutôt que réécrire : `bypassClerkAuth` (`fixtures/auth.ts`), `mockAllApis`
   (`fixtures/api-mocks.ts`), profils `ADMIN_PROFILE` / `USER_PROFILE` / `CHILDREN_PROFILE` (`fixtures/users.ts`), données dans
   `fixtures/mock-data/`, `waitForDashboardReady` (`helpers/assertions.ts`).
-- Les sélecteurs sont centralisés dans `helpers/widget-selectors.ts` et ciblent `data-testid`.
+- Les sélecteurs ciblent `data-testid` (un par écran et par bloc) ou un rôle ; les aides
+  partagées (`navLink`, `openScreen`, `roomGauge`) sont dans `helpers/assertions.ts`.
 - Un mock reproduit exactement l'enveloppe de la vraie réponse du back.
-- Visibilité selon les droits : si un widget ou une vue change, mets à jour
+- Visibilité selon les droits : si un bloc ou un écran change, mets à jour
   `approach-1-mocked/permissions/` (`admin-view`, `user-view`, `children-view`, `unauthorized`).
 - Pas de délai fixe pour attendre une réponse : bloque la route sur une promesse que le test libère.
 - Pièges de glob et de mocks, captures visuelles Linux : voir [`TESTING.md`](../../TESTING.md).

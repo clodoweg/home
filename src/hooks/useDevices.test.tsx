@@ -75,4 +75,23 @@ describe('useDevices', () => {
     act(() => result.current.setSpaTarget(38));
     expect(calls).toHaveLength(0);
   });
+
+  it('switches an off plug on', async () => {
+    const client = createTestQueryClient();
+    client.setQueryData<HAData>(
+      ['ha', 'states'],
+      groupHAStates([makeHAState('switch.prise_pc', 'off')]),
+    );
+    const { result } = renderHook(() => useDevices(), { wrapper: createQueryWrapper(client) });
+    act(() => result.current.togglePlug(result.current.plugs!.find((p) => p.id === 'pc')!));
+    await waitFor(() => expect(calls).toHaveLength(1));
+    expect(calls[0]).toMatchObject({ service: 'turn_on', entity_id: 'switch.prise_pc' });
+  });
+
+  it('has no device before Home Assistant answers', () => {
+    server.use(http.get(`${API_URL}/api/ha/states`, () => new Promise<never>(() => {})));
+    const client = createTestQueryClient();
+    const { result } = renderHook(() => useDevices(), { wrapper: createQueryWrapper(client) });
+    expect(result.current).toMatchObject({ spa: null, washer: null, printer: null });
+  });
 });

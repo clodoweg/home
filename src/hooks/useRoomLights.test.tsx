@@ -111,4 +111,21 @@ describe('useRoomLights', () => {
     await flush(1);
     expect(calls[0]).toMatchObject({ service: 'turn_off', entity_id: 'light.salon' });
   });
+
+  it('switches an off room on', async () => {
+    const { result } = await renderRooms();
+    act(() => result.current.toggleRoom(result.current.rooms.find((r) => r.name === 'Chambre')!));
+    await flush(1);
+    expect(calls[0]).toMatchObject({ service: 'turn_on', entity_id: 'light.chambre' });
+  });
+
+  it('has no room before Home Assistant answers', () => {
+    server.use(
+      http.get(`${API_URL}/api/ha/states`, () => new Promise<never>(() => {})),
+      http.get(`${API_URL}/api/ha/metadata`, () => new Promise<never>(() => {})),
+    );
+    const client = createTestQueryClient();
+    const { result } = renderHook(() => useRoomLights(), { wrapper: createQueryWrapper(client) });
+    expect(result.current.rooms).toEqual([]);
+  });
 });

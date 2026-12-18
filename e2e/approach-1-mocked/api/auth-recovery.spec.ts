@@ -5,8 +5,7 @@ import { test, expect } from '@playwright/test';
 import { mockAllApis } from '../../fixtures/api-mocks';
 import { bypassClerkAuth } from '../../fixtures/auth';
 import { ADMIN_PROFILE } from '../../fixtures/users';
-import { LIGHT } from '../../helpers/widget-selectors';
-import { waitForDashboardReady } from '../../helpers/assertions';
+import { roomGauge, waitForDashboardReady } from '../../helpers/assertions';
 
 test.describe('Reprise après erreur', () => {
   test.beforeEach(async ({ page }) => {
@@ -29,7 +28,7 @@ test.describe('Reprise après erreur', () => {
 
     await page.goto('/#maison');
     await waitForDashboardReady(page);
-    await page.locator(LIGHT.toggle('salon')).click();
+    await roomGauge(page, 'Salon').click();
 
     await expect.poll(() => lightCalls.length).toBe(2);
     await expect(page.getByText('Session expirée')).toHaveCount(0);

@@ -110,9 +110,3 @@ export const PETKIT_DATA = {
   ],
   lastSyncedAt: new Date().toISOString(),
 };
-
-export const PETKIT_EMPTY = {
-  devices: [],
-  records: [],
-  lastSyncedAt: null,
-};
