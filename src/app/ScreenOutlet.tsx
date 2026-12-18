@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 
 import type { Route, Screen } from './routes';
 import { PendingScreen } from './screens/PendingScreen';
+import { CatScreen } from './screens/CatScreen';
 import { HomeScreen } from './screens/HomeScreen';
 import { RoomScreen } from './screens/RoomScreen';
 // Static on purpose: as a lazy chunk it splits UserContext into a shared chunk, where the build no
@@ -61,6 +62,13 @@ export const ScreenOutlet = ({
       return <HomeScreen visibleWidgets={visibleWidgets} />;
     case 'piece':
       return <RoomScreen slug={route.param ?? ''} visibleWidgets={visibleWidgets} />;
+    case 'chat':
+      return (
+        <CatScreen
+          showFeeder={visibleWidgets.has('feeder')}
+          showFountain={visibleWidgets.has('fountain')}
+        />
+      );
     case 'historique':
       return <History visibleWidgets={visibleWidgets} />;
     case 'alertes':

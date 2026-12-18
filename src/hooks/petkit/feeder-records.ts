@@ -106,3 +106,19 @@ export const findPetkitDevice = (
     const type = device.deviceType.toLowerCase();
     return keywords.some((keyword) => type.includes(keyword));
   });
+
+/**
+ * Portions served on each of the last days, oldest first, today last (only meals already past).
+ *
+ * @param events - Feed events (time in seconds).
+ * @param now - Current time in ms.
+ * @param days - Number of days, today included.
+ * @returns One total per day.
+ */
+export function rationsPerDay(events: PetkitRecord[], now: number, days: number): number[] {
+  return Array.from({ length: days }, (_, index) => {
+    const day = new Date(now);
+    day.setDate(day.getDate() - (days - 1 - index));
+    return totalRations(recordsOfDay(events, day, now));
+  });
+}
