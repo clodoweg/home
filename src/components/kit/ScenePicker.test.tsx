@@ -24,4 +24,20 @@ describe('ScenePicker', () => {
     render(<ScenePicker scenes={scenes} onPick={vi.fn()} />);
     expect(screen.queryByRole('button', { name: 'Fermer les scènes' })).toBeNull();
   });
+
+  it('closes on a press outside it or on Escape, not on a press inside', () => {
+    const onClose = vi.fn();
+    render(
+      <>
+        <button type="button">Ailleurs</button>
+        <ScenePicker scenes={scenes} onPick={vi.fn()} onClose={onClose} />
+      </>,
+    );
+    fireEvent.pointerDown(screen.getByRole('button', { name: 'Nuit' }));
+    expect(onClose).not.toHaveBeenCalled();
+    fireEvent.pointerDown(screen.getByRole('button', { name: 'Ailleurs' }));
+    expect(onClose).toHaveBeenCalledOnce();
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(onClose).toHaveBeenCalledTimes(2);
+  });
 });

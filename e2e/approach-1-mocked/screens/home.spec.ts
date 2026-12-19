@@ -64,6 +64,11 @@ test.describe('Écran Maison', () => {
     // L'appui long n'allume pas la pièce.
     await expect(gauge).toHaveAttribute('aria-pressed', 'false');
 
+    // Un appui ailleurs la referme.
+    await page.getByRole('heading', { level: 1 }).click();
+    await expect(scenes).toHaveCount(0);
+
+    await gauge.click({ button: 'right' });
     await scenes.getByRole('button', { name: 'Nuit' }).click();
     await expect
       .poll(() => api.actionCalls.find((call) => call.domain === 'scene'))
