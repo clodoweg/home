@@ -49,34 +49,3 @@ export function useAlarmHistory(entityId: string, enabled: boolean) {
     staleTime: 5 * 60 * 1000,
   });
 }
-
-/** A stretch of the 24 h band: one level, from `start` to `end` (ms). */
-export interface AlarmSegment {
-  start: number;
-  end: number;
-  state: number;
-}
-
-/**
- * Cuts the last `hours` hours into stretches of one level each, for the alarm's 24 h band. The
- * first step (the state at the window start) stretches back to the window start; repeats of the
- * same level are merged.
- *
- * @param steps - Steps, oldest first.
- * @param now - End of the window (ms).
- * @param hours - Window length.
- * @returns The stretches, oldest first, covering the window from the first known step.
- */
-export function alarmSegments(steps: AlarmStep[], now: number, hours = 24): AlarmSegment[] {
-  const windowStart = now - hours * 3_600_000;
-  const segments: AlarmSegment[] = [];
-  steps.forEach((step, index) => {
-    const start = index === 0 ? windowStart : Math.max(step.timestamp, windowStart);
-    const end = Math.min(steps[index + 1]?.timestamp ?? now, now);
-    if (end <= start) return;
-    const previous = segments.at(-1);
-    if (previous?.state === step.state) previous.end = end;
-    else segments.push({ start, end, state: step.state });
-  });
-  return segments;
-}

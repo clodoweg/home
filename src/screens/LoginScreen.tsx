@@ -31,9 +31,9 @@ export const LoginScreen = ({ error }: { error?: string | null }) => {
   };
 
   return (
-    <div className="flex min-h-screen flex-1 items-center justify-center bg-canvas p-4">
+    <div className="flex min-h-screen flex-1 items-center justify-center bg-background p-4">
       <div className="flex w-full max-w-[420px] flex-col gap-3">
-        <div className="flex min-h-64 flex-col justify-between gap-10 rounded-block bg-gauge p-7 text-ink">
+        <div className="flex min-h-64 flex-col justify-between gap-10 rounded-tile bg-sun p-7 text-ink">
           <img src="/icon-192.png" alt="" className="size-14 rounded-2xl object-contain" />
           <div>
             <h1 className="font-display text-5xl leading-none font-bold tracking-tight">
@@ -43,10 +43,10 @@ export const LoginScreen = ({ error }: { error?: string | null }) => {
           </div>
         </div>
 
-        <div className="flex w-full flex-col gap-4 rounded-block bg-surface p-5">
+        <div className="flex w-full flex-col gap-4 rounded-tile bg-card p-5">
           {shownError && (
-            <div role="alert" className="rounded-2xl bg-danger/15 p-3">
-              <p className="text-center font-medium text-danger">{shownError}</p>
+            <div role="alert" className="rounded-2xl bg-destructive/15 p-3">
+              <p className="text-center font-medium text-destructive">{shownError}</p>
             </div>
           )}
           <Button

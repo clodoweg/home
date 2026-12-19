@@ -54,7 +54,7 @@ export const LIGHT_STATES: MockHAState[] = [
 
 // ── Alarm ────────────────────────────────────────────────────────────────────────
 
-const ALARM_STATES: MockHAState[] = [
+export const ALARM_STATES: MockHAState[] = [
   {
     entity_id: 'alarm_control_panel.alarme_maison',
     state: 'armed_away',
@@ -194,7 +194,7 @@ const SWITCH_STATES: MockHAState[] = [
 
 // ── Weather ──────────────────────────────────────────────────────────────────────
 
-const WEATHER_STATES: MockHAState[] = [
+export const WEATHER_STATES: MockHAState[] = [
   {
     entity_id: 'weather.maison',
     state: 'cloudy',
@@ -400,18 +400,6 @@ const BAMBU_LAB_STATES: MockHAState[] = [
     last_updated: '2026-02-25T05:00:00Z',
   },
 ];
-
-// ── Hue scenes of the bedroom (not in ALL_HA_STATES: opt-in per spec) ─────────────
-
-const hueScene = (id: string, name: string): MockHAState => ({
-  entity_id: `scene.chambre_${id}`,
-  state: '2026-02-25T05:00:00Z',
-  attributes: { friendly_name: `Chambre ${name}`, group_name: 'Chambre', group_type: 'room', name },
-  last_changed: '2026-02-25T05:00:00Z',
-  last_updated: '2026-02-25T05:00:00Z',
-});
-
-export const HUE_SCENES: MockHAState[] = [hueScene('nuit', 'Nuit'), hueScene('lecture', 'Lecture')];
 
 // ── Combined ─────────────────────────────────────────────────────────────────────
 

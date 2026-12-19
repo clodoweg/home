@@ -1,35 +1,37 @@
 /**
  * alert-notifications — What the app and its service worker share about the admin's alerts:
- * the screen each alert category opens, and how a push payload is read.
+ * the widget each alert category opens, and how a push payload is read.
  */
-import { routeHref, type Screen } from '../app/routes';
+import { widgetHref } from '../constants/sections';
 import type { NotificationCategory } from '../services/notifications';
 
 /** Message the service worker posts to the open app when a push arrives. */
 export const PUSH_RECEIVED_MESSAGE = 'hsh-push-received';
 
-/** Screen that shows what an alert is about, opened when the alert is clicked. */
-const CATEGORY_SCREEN: Record<NotificationCategory, Screen> = {
-  alarm: 'securite',
-  motion: 'securite',
-  lights: 'maison',
-  temperature: 'maison',
-  humidity: 'maison',
-  spa: 'appareils',
-  fountain: 'chat',
-  feeder: 'chat',
-  washingMachine: 'appareils',
-  printer: 'appareils',
+/** Widget an alert is about, opened (unfolded alone) when the alert is clicked. */
+const CATEGORY_WIDGET: Record<NotificationCategory, string> = {
+  alarm: 'alarm',
+  motion: 'arlo',
+  lights: 'lights',
+  temperature: 'temperature',
+  humidity: 'temperature',
+  spa: 'spa',
+  fountain: 'fountain',
+  feeder: 'feeder',
+  washingMachine: 'washing_machine',
+  printer: 'bambu_lab',
 };
 
 /**
- * Link an alert opens: the screen of its subject; the home screen for an unknown category.
+ * Link an alert opens: its widget, alone unfolded in its section; the home screen for an
+ * unknown category.
  *
  * @param category - Alert category from the back.
- * @returns The hash link, e.g. `#securite`.
+ * @returns The hash link, e.g. `#securite/alarm`.
  */
 export function alertHref(category: string): string {
-  return routeHref({ screen: CATEGORY_SCREEN[category as NotificationCategory] ?? 'maison' });
+  const widget = CATEGORY_WIDGET[category as NotificationCategory];
+  return widget ? widgetHref(widget) : '#';
 }
 
 /** A push notification as the back sends it. */

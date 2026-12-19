@@ -1,6 +1,6 @@
 /** feeder-records — Pure helpers on Petkit records and devices: merging, day filtering, rations and schedules. */
 import { isSameDay } from 'date-fns';
-import type { PetkitDevice, PetkitRecord } from '../../services/api';
+import type { FeedSchedule, PetkitDevice, PetkitRecord } from '../../services/api';
 
 /**
  * Whether a record is a food distribution (scheduled or manual).
@@ -38,7 +38,7 @@ export function mergeRecords(pending: PetkitRecord[], records: PetkitRecord[]): 
  * @param now - Current time in ms.
  * @returns The records of that day already past.
  */
-const recordsOfDay = (records: PetkitRecord[], day: Date, now: number): PetkitRecord[] =>
+export const recordsOfDay = (records: PetkitRecord[], day: Date, now: number): PetkitRecord[] =>
   records.filter(
     (record) => isSameDay(new Date(record.time * 1000), day) && record.time * 1000 <= now,
   );
@@ -62,13 +62,34 @@ function realAmount(record: PetkitRecord, bowl: 1 | 2): number {
 }
 
 /**
- * Portions given by feed events, both bowls.
+ * Portions given by feed events, from one bowl or both.
  *
  * @param events - Feed events.
+ * @param bowl - Bowl number, or both when omitted.
  * @returns The total.
  */
-const totalRations = (events: PetkitRecord[]): number =>
-  events.reduce((sum, event) => sum + realAmount(event, 1) + realAmount(event, 2), 0);
+export const totalRations = (events: PetkitRecord[], bowl?: 1 | 2): number =>
+  events.reduce(
+    (sum, event) =>
+      sum + (bowl ? realAmount(event, bowl) : realAmount(event, 1) + realAmount(event, 2)),
+    0,
+  );
+
+/**
+ * Portions planned on a day by the active feeder schedule.
+ *
+ * @param schedules - Feeder schedules; `repeats` is a weekday bit mask (bit 0 Monday … bit 6
+ *   Sunday, 127 every day), as the back sends it.
+ * @param date - Day.
+ * @returns The planned portions (0 without an active schedule for that day).
+ */
+export function plannedRations(schedules: FeedSchedule[] | undefined, date: Date): number {
+  const weekdayBit = 1 << (date.getDay() === 0 ? 6 : date.getDay() - 1);
+  const schedule = schedules?.find((s) => !s.suspended && (s.repeats & weekdayBit) !== 0);
+  return (
+    schedule?.items?.reduce((sum, item) => sum + (item.amount1 || 0) + (item.amount2 || 0), 0) || 0
+  );
+}
 
 /**
  * First device whose type contains one of the keywords (case-insensitive).
@@ -85,19 +106,3 @@ export const findPetkitDevice = (
     const type = device.deviceType.toLowerCase();
     return keywords.some((keyword) => type.includes(keyword));
   });
-
-/**
- * Portions served on each of the last days, oldest first, today last (only meals already past).
- *
- * @param events - Feed events (time in seconds).
- * @param now - Current time in ms.
- * @param days - Number of days, today included.
- * @returns One total per day.
- */
-export function rationsPerDay(events: PetkitRecord[], now: number, days: number): number[] {
-  return Array.from({ length: days }, (_, index) => {
-    const day = new Date(now);
-    day.setDate(day.getDate() - (days - 1 - index));
-    return totalRations(recordsOfDay(events, day, now));
-  });
-}

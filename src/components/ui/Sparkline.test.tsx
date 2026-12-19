@@ -32,14 +32,4 @@ describe('Sparkline', () => {
     const { container } = render(<Sparkline values={[5]} />);
     expect(container).toBeEmptyDOMElement();
   });
-
-  it('shades a comfort band on the same scale as the line', () => {
-    const { container } = render(<Sparkline values={[19, 21]} band={[18, 22]} />);
-    const rect = container.querySelector('rect');
-    expect(rect?.getAttribute('y')).toBe('4');
-    expect(rect?.getAttribute('height')).toBe('92');
-    expect(container.querySelector('polyline')?.getAttribute('points')).toBe(
-      '0.00,73.00 100.00,27.00',
-    );
-  });
 });

@@ -22,21 +22,3 @@ export const hasPermission = (
   if (!profile) return false;
   return Boolean(profile.permissions?.includes(flag)) || profile.group === 'admin';
 };
-
-/**
- * Same rule as the back's `canCallHAService` for the alarm: the admin group, or the `user` group
- * with the `alarm_control` right; never `children`. Without it the back answers 403, so the UI
- * shows the alarm read-only.
- *
- * @param profile - Group and permission flags returned by `/api/user/me` (null while loading).
- * @returns True if the back lets this user change the alarm mode.
- */
-export const canControlAlarm = (
-  profile: { group?: UserGroup; permissions?: readonly string[] } | null | undefined,
-): boolean => {
-  if (!profile) return false;
-  if (profile.group === 'admin') return true;
-  return (
-    (profile.group ?? 'user') === 'user' && Boolean(profile.permissions?.includes('alarm_control'))
-  );
-};

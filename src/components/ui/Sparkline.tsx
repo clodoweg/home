@@ -10,16 +10,14 @@ interface SparklineProps {
   area?: boolean;
   /** Marks the latest value with a dot at the right end. */
   endDot?: boolean;
-  /** Comfort band (low, high) shaded behind the line, on the same scale. */
-  band?: readonly [number, number];
   className?: string;
   'data-testid'?: string;
 }
 
-/** Vertical position (0 top, 100 bottom) of each value, scaled to the range of `scale`. */
-const yPositions = (values: readonly number[], scale: readonly number[] = values) => {
-  const min = Math.min(...scale);
-  const max = Math.max(...scale);
+/** Vertical position (0 top, 100 bottom) of each value, scaled to the series' own range. */
+const yPositions = (values: number[]) => {
+  const min = Math.min(...values);
+  const max = Math.max(...values);
   // A flat series is drawn mid-height rather than divided by zero.
   if (max === min) return values.map(() => 50);
   return values.map((value) => 96 - ((value - min) / (max - min)) * 92);
@@ -36,14 +34,11 @@ export const Sparkline = ({
   values,
   area = false,
   endDot = false,
-  band,
   className,
   'data-testid': testId,
 }: SparklineProps) => {
   if (values.length < 2) return null;
-  const scale = band ? [...values, ...band] : values;
-  const ys = yPositions(values, scale);
-  const [bandTop, bandBottom] = band ? yPositions([band[1], band[0]], scale) : [0, 0];
+  const ys = yPositions(values);
   const coords = ys.map((y, index) => [(index / (values.length - 1)) * 100, y] as const);
   const points = coords.map(([x, y]) => `${x.toFixed(2)},${y.toFixed(2)}`).join(' ');
   const lastY = ys[ys.length - 1];
@@ -51,15 +46,6 @@ export const Sparkline = ({
   return (
     <span aria-hidden="true" data-testid={testId} className={cn('relative block', className)}>
       <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="block size-full">
-        {band && (
-          <rect
-            x={0}
-            y={bandTop}
-            width={100}
-            height={bandBottom - bandTop}
-            className="fill-comfort"
-          />
-        )}
         {area && (
           <polygon points={`0,100 ${points} 100,100`} fill="currentColor" fillOpacity={0.18} />
         )}
