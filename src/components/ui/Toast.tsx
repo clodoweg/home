@@ -22,8 +22,8 @@ const toastVariants = cva(
   {
     variants: {
       variant: {
-        default: 'bg-ink text-surface',
-        destructive: 'bg-danger text-surface',
+        default: 'bg-primary text-primary-foreground',
+        destructive: 'bg-destructive text-destructive-foreground',
       },
     },
     defaultVariants: {

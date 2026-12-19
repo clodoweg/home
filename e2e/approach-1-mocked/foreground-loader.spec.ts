@@ -7,7 +7,7 @@ import { mockAllApis } from '../fixtures/api-mocks';
 import { bypassClerkAuth } from '../fixtures/auth';
 import { ADMIN_PROFILE } from '../fixtures/users';
 import { ALL_HA_STATES } from '../fixtures/mock-data/ha-states';
-import { roomGauge, waitForDashboardReady } from '../helpers/assertions';
+import { waitForDashboardReady } from '../helpers/assertions';
 import type { QueryClient } from '@tanstack/react-query';
 
 test.describe('Chargement sans attente bloquante', () => {
@@ -50,13 +50,16 @@ test.describe('Chargement sans attente bloquante', () => {
     // The refresh runs in the background: the last known values stay on screen and usable.
     await expect.poll(() => statesRequested).toBe(true);
     await expect(page.getByText('Mise à jour en cours...')).toHaveCount(0);
-    await roomGauge(page, 'Salon').click();
-    await expect(roomGauge(page, 'Salon')).toHaveAttribute('aria-pressed', 'false');
+    await expect(page.getByTestId('home-summary-lights')).toBeVisible();
+    await page.getByRole('link', { name: 'Ouvrir les lumières' }).click();
+    await expect(page).toHaveURL(/#maison$/);
 
     releaseStates();
   });
 
-  test('l’accueil s’affiche sans attendre Petkit, la ration suit', async ({ page }) => {
+  test('le tableau de bord s’affiche sans attendre Petkit, le bloc Animaux suit', async ({
+    page,
+  }) => {
     await mockAllApis(page, { userProfile: ADMIN_PROFILE, haStates: ALL_HA_STATES });
     let releasePetkit: () => void = () => {};
     const petkitReleased = new Promise<void>((resolve) => (releasePetkit = resolve));
@@ -68,11 +71,11 @@ test.describe('Chargement sans attente bloquante', () => {
     await page.goto('/');
     await waitForDashboardReady(page);
 
-    await expect(page.getByTestId('home-lights')).toBeVisible();
-    await expect(page.getByTestId('home-feed-loading')).toBeVisible();
+    await expect(page.getByTestId('home-summary-lights')).toBeVisible();
+    await expect(page.getByTestId('home-summary-pets-loading')).toBeVisible();
 
     releasePetkit();
-    await expect(page.getByTestId('home-feed')).toBeVisible();
-    await expect(page.getByTestId('home-feed-loading')).toHaveCount(0);
+    await expect(page.getByTestId('home-summary-pets')).toBeVisible();
+    await expect(page.getByTestId('home-summary-pets-loading')).toHaveCount(0);
   });
 });

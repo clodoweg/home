@@ -57,7 +57,7 @@ export interface UserProfile {
   group: UserGroup;
   permissions: string[];
   widgetPreferences: WidgetPreferences | null;
-  theme: 'light' | 'dark' | 'auto';
+  theme: 'light' | 'dark';
 }
 
 /**
@@ -114,7 +114,7 @@ export const getNotificationSettings = async (
 
 /** Fields accepted by POST /api/user/preferences (merged into the stored preferences). */
 export type PreferencesUpdate = WidgetPreferences & {
-  theme?: 'light' | 'dark' | 'auto';
+  theme?: 'light' | 'dark';
   notificationPreferences?: NotificationPreferences;
 };
 

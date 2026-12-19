@@ -255,29 +255,4 @@ describe('useHAData', () => {
       expect(query?.observers[0].options.refetchOnWindowFocus).toBe(false);
     });
   });
-
-  describe('isFirstLoad', () => {
-    it('stays false after a failed first load, even while a new attempt is under way', async () => {
-      let releaseRetry: () => void = () => {};
-      const retryReleased = new Promise<void>((resolve) => (releaseRetry = resolve));
-      server.use(
-        http.get(`${API_URL}/api/ha/states`, async () => {
-          statesRequests += 1;
-          if (statesRequests > 1) await retryReleased;
-          return HttpResponse.json({ error: 'x' }, { status: 500 });
-        }),
-        http.get(`${API_URL}/api/ha/metadata`, () => HttpResponse.json(METADATA)),
-      );
-      const client = createTestQueryClient();
-      const { result } = renderHook(() => useHAData(), { wrapper: createQueryWrapper(client) });
-      expect(result.current.isFirstLoad).toBe(true);
-
-      await waitFor(() => expect(result.current.error).toBeTruthy());
-      void client.refetchQueries({ queryKey: ['ha', 'states'] });
-
-      await waitFor(() => expect(result.current.isLoading).toBe(true));
-      expect(result.current.isFirstLoad).toBe(false);
-      releaseRetry();
-    });
-  });
 });

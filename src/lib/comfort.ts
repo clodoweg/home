@@ -9,6 +9,14 @@ import { isOutdoorFloor } from './floors';
 /** `ok` inside the orange bounds, `warning` on or past them, `alert` past the red ones. */
 export type ComfortLevel = 'ok' | 'warning' | 'alert' | 'unknown';
 
+/** Text colour of each level, as the widget shows its figures. */
+export const COMFORT_TEXT_CLASS: Record<ComfortLevel, string> = {
+  ok: 'text-success',
+  warning: 'text-warning',
+  alert: 'text-destructive',
+  unknown: 'text-muted-foreground',
+};
+
 const levelOf = (
   value: number | null,
   bounds: { minRed: number; minOrange: number; maxOrange: number; maxRed: number },

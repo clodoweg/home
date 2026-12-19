@@ -3,7 +3,8 @@ import { mockAllApis } from '../../fixtures/api-mocks';
 import { bypassClerkAuth } from '../../fixtures/auth';
 import { ADMIN_PROFILE } from '../../fixtures/users';
 import { ALL_HA_STATES } from '../../fixtures/mock-data/ha-states';
-import { roomGauge, waitForDashboardReady } from '../../helpers/assertions';
+import { LIGHT } from '../../helpers/widget-selectors';
+import { waitForDashboardReady } from '../../helpers/assertions';
 
 test.describe('Resilience: Optimistic UI & Rollbacks', () => {
   test.beforeEach(async ({ page }) => {
@@ -35,13 +36,15 @@ test.describe('Resilience: Optimistic UI & Rollbacks', () => {
     await page.goto('/#maison');
     await waitForDashboardReady(page);
 
-    // La jauge du Salon (écran Maison, ou salle de contrôle sur ordinateur)
-    const toggleBtn = roomGauge(page, 'Salon');
+    // On cherche le bouton du Salon
+    const toggleBtn = page.locator(LIGHT.toggle('salon'));
 
+    // On s'assure qu'il est bien visible et on scrolle
+    await toggleBtn.scrollIntoViewIfNeeded();
     await expect(toggleBtn).toBeVisible();
 
     // État initial (mocké à 'on' dans ha-states.ts)
-    await expect(toggleBtn).toHaveAttribute('aria-pressed', 'true');
+    await expect(toggleBtn).toHaveText('ON');
 
     const lightResponse = page.waitForResponse(
       (r) => r.url().includes('/api/ha/call') && r.request().postDataJSON()?.domain === 'light',
@@ -49,9 +52,9 @@ test.describe('Resilience: Optimistic UI & Rollbacks', () => {
     await toggleBtn.click();
 
     // 🚨 VÉRIFICATION CRITIQUE 🚨
-    // La jauge doit s'éteindre IMMÉDIATEMENT (on donne 2s de marge car l'environnement de test peut être lent)
+    // Le texte doit passer à 'OFF' IMMÉDIATEMENT (on donne 2s de marge car l'environnement de test peut être lent)
     // mais le serveur ne répondra qu'après 3s.
-    await expect(toggleBtn).toHaveAttribute('aria-pressed', 'false', { timeout: 2000 });
+    await expect(toggleBtn).toHaveText('OFF', { timeout: 2000 });
 
     // On attend la fin de l'appel pour éviter les erreurs de navigation en fin de test
     await lightResponse;
@@ -83,17 +86,18 @@ test.describe('Resilience: Optimistic UI & Rollbacks', () => {
     await page.goto('/#maison');
     await waitForDashboardReady(page);
 
-    const toggleBtn = roomGauge(page, 'Salon');
+    const toggleBtn = page.locator(LIGHT.toggle('salon'));
+    await toggleBtn.scrollIntoViewIfNeeded();
     await expect(toggleBtn).toBeVisible();
-    await expect(toggleBtn).toHaveAttribute('aria-pressed', 'true');
+    await expect(toggleBtn).toHaveText('ON');
 
     await toggleBtn.click();
 
     // 1. Optimistic Update : ON -> OFF (immédiat)
-    await expect(toggleBtn).toHaveAttribute('aria-pressed', 'false', { timeout: 2000 });
+    await expect(toggleBtn).toHaveText('OFF', { timeout: 2000 });
 
     // 2. Erreur intervient après 1.5s -> Rollback : OFF -> ON
     // On attend que l'erreur soit processée (le délai est de 1500ms + un peu de temps pour React Query)
-    await expect(toggleBtn).toHaveAttribute('aria-pressed', 'true', { timeout: 5000 });
+    await expect(toggleBtn).toHaveText('ON', { timeout: 5000 });
   });
 });

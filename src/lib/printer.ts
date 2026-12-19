@@ -1,13 +1,18 @@
-/** printer — Status label and remaining time of the 3D printer, shared by the devices screen and the control room. */
+/** printer — Status label and remaining time of the 3D printer, shared by its widget and the home screen. */
 
 /**
- * Translates print status strings into French labels.
+ * Translates print status strings into French badge labels and styling.
  *
  * @param {unknown} status Raw status from Home Assistant
- * @returns {{ label: string }} Translated status
+ * @returns {{ label: string; bgClass: string; textClass: string }} Translated status object
  */
-export function formatPrintStatus(status: unknown): { label: string } {
-  if (typeof status !== 'string') return { label: 'Inconnu' };
+export function formatPrintStatus(status: unknown): {
+  label: string;
+  bgClass: string;
+  textClass: string;
+} {
+  if (typeof status !== 'string')
+    return { label: 'Inconnu', bgClass: 'bg-muted', textClass: 'text-muted-foreground' };
 
   const norm = status.trim().toLowerCase();
   switch (norm) {
@@ -17,25 +22,29 @@ export function formatPrintStatus(status: unknown): { label: string } {
     case 'preparing':
       return {
         label: 'En cours',
+        bgClass: 'bg-primary/20',
+        textClass: 'text-primary',
       };
     case 'paused':
     case 'pause':
-      return { label: 'En pause' };
+      return { label: 'En pause', bgClass: 'bg-warning/15', textClass: 'text-warning' };
     case 'finish':
     case 'finished':
     case 'success':
       return {
         label: 'Terminé',
+        bgClass: 'bg-info/15',
+        textClass: 'text-success',
       };
     case 'idle':
     case 'standby':
     case 'ready':
-      return { label: 'En attente' };
+      return { label: 'En attente', bgClass: 'bg-secondary', textClass: 'text-muted-foreground' };
     case 'offline':
     case 'unavailable':
-      return { label: 'Hors ligne' };
+      return { label: 'Hors ligne', bgClass: 'bg-destructive/15', textClass: 'text-destructive' };
     default:
-      return { label: status };
+      return { label: status, bgClass: 'bg-secondary', textClass: 'text-foreground' };
   }
 }
 

@@ -147,5 +147,5 @@ export function useWaterWidgetData() {
     () => computeDayTrend(dailyData.filter((d) => d.value > 0)),
     [dailyData],
   );
-  return { data, isLoading, price, dailyData, dayTrend, ...stats };
+  return { data, isLoading, price, dayTrend, ...stats };
 }

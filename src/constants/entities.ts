@@ -7,6 +7,8 @@
 /** An entity id of the given Home Assistant domain, e.g. `switch.spa_power`. */
 export type EntityId<Domain extends string = string> = `${Domain}.${string}`;
 
+export const ALARM_SIREN: EntityId<'switch'> = 'switch.somfy_home_alarm_siren';
+
 export const SPA_ENTITIES = {
   climate: 'climate.spa_thermostat',
   power: 'switch.spa_power',
@@ -26,7 +28,7 @@ export const PLUG_ENTITIES = {
 } as const satisfies Record<string, EntityId>;
 
 /** Every washing machine entity id contains this (sensors, binary sensors and buttons). */
-const WASHING_MACHINE_MARKER = '.washing_machine_';
+export const WASHING_MACHINE_MARKER = '.washing_machine_';
 
 /**
  * Washing machine entity id.

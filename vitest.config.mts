@@ -50,9 +50,6 @@ export default defineConfig({
         'src/lib/user-data.ts': SENSITIVE,
         'src/lib/sw-cache-policy.ts': SENSITIVE,
         'src/lib/query-client.ts': SENSITIVE,
-        // Rights of the interface: which blocks, tabs and screens a group may open.
-        'src/app/useAccess.ts': SENSITIVE,
-        'src/app/routes.ts': SENSITIVE,
       },
     },
   },

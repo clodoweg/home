@@ -1,6 +1,6 @@
 /**
- * ThemeContext — Theme preference (light, dark or auto) stored on the device and in the profile;
- * `auto` follows the system and its changes. Applies the resolved theme class to `<html>`.
+ * ThemeContext — Web theme manager (dark/light) using localStorage + Tailwind class; the
+ * system's theme until the user chooses one.
  */
 import React, {
   createContext,
@@ -19,76 +19,54 @@ import { notifySaveFailure } from '../lib/action-feedback';
 
 type Theme = 'light' | 'dark';
 
-/** What the user chose: a fixed theme, or `auto` to follow the system. */
-export type ThemePreference = Theme | 'auto';
-
 interface ThemeContextType {
-  preference: ThemePreference;
-  /** The theme actually applied. */
   theme: Theme;
-  setPreference: (preference: ThemePreference) => Promise<void>;
+  toggleTheme: () => void;
+  setTheme: (theme: Theme) => void;
 }
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
 const THEME_STORAGE_KEY = 'app-theme-preference';
-const DARK_QUERY = '(prefers-color-scheme: dark)';
 
-const isPreference = (value: unknown): value is ThemePreference =>
-  value === 'light' || value === 'dark' || value === 'auto';
-
-const readStoredPreference = (): ThemePreference => {
+const readStoredTheme = (): Theme => {
   try {
     const stored = window.localStorage.getItem(THEME_STORAGE_KEY);
-    if (isPreference(stored)) return stored;
+    if (stored === 'light' || stored === 'dark') return stored;
+    // No choice stored on this device (and none in the profile yet): follow the system.
+    if (window.matchMedia?.('(prefers-color-scheme: light)').matches) return 'light';
   } catch {
-    // Unreadable storage: follow the system.
+    // ignore
   }
-  return 'auto';
+  return 'dark';
 };
 
-const storePreference = (preference: ThemePreference) => {
+const storeTheme = (theme: Theme) => {
   try {
-    window.localStorage.setItem(THEME_STORAGE_KEY, preference);
+    window.localStorage.setItem(THEME_STORAGE_KEY, theme);
   } catch {
     // Private browsing: the theme still applies, it is just not remembered on this device.
   }
 };
 
-const systemPrefersDark = () => window.matchMedia?.(DARK_QUERY).matches ?? true;
-
-/** Follows the system colour scheme while mounted. */
-const useSystemTheme = (): Theme => {
-  const [dark, setDark] = useState(systemPrefersDark);
-  useEffect(() => {
-    const query = window.matchMedia?.(DARK_QUERY);
-    if (!query) return;
-    const onChange = (event: { matches: boolean }) => setDark(event.matches);
-    query.addEventListener('change', onChange);
-    return () => query.removeEventListener('change', onChange);
-  }, []);
-  return dark ? 'dark' : 'light';
-};
-
 /**
- * Manages the theme preference, persists it on the device and in the user profile (rolled back
- * with a toast when the back refuses it), and applies the resolved theme class to `<html>`.
+ * Manages light/dark theme, persists choice to localStorage, and syncs with
+ * the backend user preference. Applies the theme class to `<html>` for Tailwind.
  *
  * @param children - React subtree that needs theme access.
  */
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { profile, token } = useUserProfile();
-  // Read before the first render: avoids a flash of the wrong theme.
-  const [chosenPreference, setChosenPreference] = useState<ThemePreference>(readStoredPreference);
-  const preference = chosenPreference;
-  const systemTheme = useSystemTheme();
-  const theme: Theme = preference === 'auto' ? systemTheme : preference;
-  // Read when saving: a token refresh must not change the context value.
+  // Read before the first render: starting from 'dark' then switching meant a second render of
+  // the whole app and a flash of the wrong theme.
+  const [theme, setTheme] = useState<Theme>(readStoredTheme);
+  // Read when saving: a token refresh must not change the context value (and re-render every
+  // consumer of the theme).
   const tokenRef = useRef(token);
   useEffect(() => {
     tokenRef.current = token;
   });
-  const lastSyncedProfileThemeRef = useRef<string | null>(null);
+  const lastSyncedProfileThemeRef = React.useRef<string | null>(null);
 
   // Class on <html> so Tailwind dark: variants work globally; set before the first paint.
   useLayoutEffect(() => {
@@ -98,47 +76,49 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   }, [theme]);
 
   useEffect(() => {
-    if (!isPreference(profile?.theme)) return;
+    if (profile?.theme !== 'light' && profile?.theme !== 'dark') return;
     if (profile.theme === lastSyncedProfileThemeRef.current) return;
     lastSyncedProfileThemeRef.current = profile.theme;
-    setChosenPreference(profile.theme);
-    storePreference(profile.theme);
+    setTheme(profile.theme);
+    storeTheme(profile.theme);
   }, [profile?.theme]);
 
-  const setPreference = useCallback(
-    async (next: ThemePreference) => {
-      if (next === preference) return;
-      const previous = preference;
-      setChosenPreference(next);
-      storePreference(next);
+  const saveTheme = useCallback(
+    async (newTheme: Theme) => {
+      if (newTheme === theme) return;
+      const previousTheme = theme;
+      setTheme(newTheme);
+      storeTheme(newTheme);
       const activeToken = tokenRef.current;
       if (!activeToken) return;
       try {
-        await updatePreferences(activeToken, { theme: next });
+        await updatePreferences(activeToken, { theme: newTheme });
       } catch (error) {
-        // The account keeps the previous preference and would bring it back at the next load.
+        // The account keeps the previous theme and would bring it back at the next profile load.
         logger.error('Failed to save theme preference', error);
-        setChosenPreference(previous);
-        storePreference(previous);
+        setTheme(previousTheme);
+        storeTheme(previousTheme);
         notifySaveFailure(error, 'le thème');
       }
     },
-    [preference],
+    [theme],
   );
 
+  const toggleTheme = useCallback(() => {
+    saveTheme(theme === 'light' ? 'dark' : 'light');
+  }, [theme, saveTheme]);
+
   const value = useMemo(
-    () => ({ preference, theme, setPreference }),
-    [preference, theme, setPreference],
+    () => ({ theme, toggleTheme, setTheme: saveTheme }),
+    [theme, toggleTheme, saveTheme],
   );
 
   return <ThemeContext value={value}>{children}</ThemeContext>;
 };
 
 /**
- * Returns the theme preference, the applied theme and the preference setter.
+ * Returns the current theme and toggle/set helpers.
  * Must be used within ThemeProvider.
- *
- * @returns The theme context.
  */
 export const useTheme = () => {
   const context = use(ThemeContext);
